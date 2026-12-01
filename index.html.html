@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIAMANTE BOX S.A. - Gestión de Carga, Enlaces y Facturación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Librería para generación e impresión directa de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Estilos exclusivos para impresión limpia en 1 sola página */
+        @media print {
+            @page {
+                size: portrait;
+                margin: 8mm;
+            }
+            html, body {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #invoice-print-area, #invoice-print-area * {
+                visibility: visible;
+            }
+            #invoice-print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 16px !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: white !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        /* Formato vertical compacto (580px) optimizado para lectura en celulares y 1 sola página PDF */
+        .pdf-mobile-export {
+            width: 580px !important;
+            max-width: 580px !important;
+            min-width: 580px !important;
+            padding: 20px 22px !important;
+            margin: 0 !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            box-sizing: border-box !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+        }
+        .pdf-mobile-export > div:first-child {
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: flex-start !important;
+            gap: 10px !important;
+            padding-bottom: 12px !important;
+        }
+        .pdf-mobile-export > div:first-child > div:first-child {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 6px !important;
+            max-width: 340px !important;
+        }
+        .pdf-mobile-export > div:first-child > div:first-child > div:first-child {
+            width: 155px !important;
+        }
+        .pdf-mobile-export > div:first-child > div:first-child > div:nth-child(2) {
+            border-left: none !important;
+            padding-left: 0 !important;
+            font-size: 10px !important;
+            line-height: 1.35 !important;
+        }
+        .pdf-mobile-export > div:first-child > div:nth-child(2) {
+            width: auto !important;
+            text-align: right !important;
+            background: #f8fafc !important;
+            padding: 8px 10px !important;
+            border-radius: 10px !important;
+            flex-shrink: 0 !important;
+        }
+        .pdf-mobile-export > div:nth-child(2) {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 10px !important;
+            margin-top: 12px !important;
+            margin-bottom: 12px !important;
+            padding: 10px 12px !important;
+        }
+        .pdf-mobile-export > div:nth-child(2) > div:nth-child(2) {
+            border-left: 1px solid #cbd5e1 !important;
+            padding-left: 10px !important;
+            font-size: 10px !important;
+            line-height: 1.35 !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) {
+            overflow: visible !important;
+            width: 100% !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) table {
+            width: 100% !important;
+            min-width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 9.5px !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) th,
+        .pdf-mobile-export > div:nth-child(3) td {
+            padding: 5px 4px !important;
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) th:nth-child(1),
+        .pdf-mobile-export > div:nth-child(3) td:nth-child(1) {
+            width: 19% !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) th:nth-child(2),
+        .pdf-mobile-export > div:nth-child(3) td:nth-child(2) {
+            width: 15% !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) th:nth-child(3),
+        .pdf-mobile-export > div:nth-child(3) td:nth-child(3) {
+            width: 11% !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) th:nth-child(4),
+        .pdf-mobile-export > div:nth-child(3) td:nth-child(4) {
+            width: 24% !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) th:nth-child(5),
+        .pdf-mobile-export > div:nth-child(3) td:nth-child(5) {
+            width: 10% !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) th:nth-child(6),
+        .pdf-mobile-export > div:nth-child(3) td:nth-child(6) {
+            width: 10% !important;
+        }
+        .pdf-mobile-export > div:nth-child(3) th:nth-child(7),
+        .pdf-mobile-export > div:nth-child(3) td:nth-child(7) {
+            width: 11% !important;
+        }
+        .pdf-mobile-export > div:nth-child(4) {
+            display: grid !important;
+            grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+            gap: 12px !important;
+            margin-top: 12px !important;
+            padding-top: 10px !important;
+        }
+        .pdf-mobile-export > div:nth-child(4) > div:first-child {
+            grid-column: span 7 / span 7 !important;
+            font-size: 9.5px !important;
+        }
+        .pdf-mobile-export > div:nth-child(4) > div:last-child {
+            grid-column: span 5 / span 5 !important;
+            padding: 10px !important;
+            font-size: 10px !important;
+        }
+        /* Animaciones suaves */
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Evitar desbordamiento horizontal en móviles y suavizar scroll */
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-20 lg:pb-0">
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-24 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Vista Pública Exclusiva de Notificación de Carga Recibida (Solo visible al abrir enlace ?notificacion=1) -->
+    <div id="public-notification-view" class="hidden min-h-screen bg-slate-100 flex items-center justify-center p-4 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 fade-in">
+            <!-- Encabezado Oficial DIAMANTE BOX S.A. -->
+            <div class="bg-white p-5 border-b-4 border-[#0A2259] flex items-center justify-between">
+                <div class="w-48 brand-logo-slot"></div>
+                <span id="pub-trk-token" class="text-[11px] font-mono font-bold bg-slate-100 text-[#0A2259] px-2.5 py-1 rounded-lg border border-slate-200">---</span>
+            </div>
+
+            <!-- Banner Azul Corporativo -->
+            <div class="bg-[#0A2259] text-white px-5 py-3 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-200">
+                    <i class="fa-solid fa-circle-check mr-1.5"></i>Notificación de Carga Recibida
+                </span>
+                <span id="pub-trk-via-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15">Aéreo</span>
+            </div>
+
+            <!-- Detalle Completo de la Notificación de Carga -->
+            <div class="p-5 sm:p-6 space-y-4">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5 text-xs sm:text-sm">
+                    <div class="flex justify-between items-start gap-3">
+                        <span class="text-slate-500">Consignatario:</span>
+                        <span id="pub-trk-client" class="font-bold text-[#0A2259] text-right">---</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-3">
+                        <span class="text-slate-500">Casillero:</span>
+                        <span id="pub-trk-box" class="font-mono font-bold bg-[#0A2259] text-white px-2 py-0.5 rounded text-xs">---</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-3">
+                        <span class="text-slate-500">Tracking:</span>
+                        <span id="pub-trk-tracking" class="font-mono font-bold text-[#0A2259] text-right">---</span>
+                    </div>
+                    <div class="flex justify-between items-start gap-3">
+                        <span class="text-slate-500">Contenido:</span>
+                        <span id="pub-trk-desc" class="font-medium text-slate-700 text-right max-w-[220px]">---</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-3">
+                        <span class="text-slate-500">Peso / Volumen:</span>
+                        <span id="pub-trk-medida" class="font-bold text-slate-800">---</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-3">
+                        <span class="text-slate-500">Fecha Recepción:</span>
+                        <span id="pub-trk-fecha" class="font-medium text-slate-700">---</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-3 pt-1 border-t border-slate-200">
+                        <span class="text-slate-500">Estado Actual:</span>
+                        <span id="pub-trk-estado" class="font-bold text-amber-600">Pendiente</span>
+                    </div>
+                </div>
+
+                <!-- Evidencia Fotográfica si está disponible -->
+                <div id="pub-trk-photo-wrap" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+                    <img id="pub-trk-photo-img" src="" alt="Evidencia de carga recibida" class="w-full max-h-64 object-cover block">
+                    <div class="bg-slate-900/75 text-white px-3.5 py-2 text-[11px] flex items-center gap-1.5">
+                        <i class="fa-solid fa-camera text-emerald-400"></i>
+                        <span>Evidencia fotográfica de recepción en bodega</span>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 text-center space-y-1">
+                    <p class="text-xs font-extrabold text-[#0A2259]">DIAMANTE BOX S.A.</p>
+                    <p class="text-[11px] text-slate-500">Servicio Internacional de Carga Aérea y Marítima • Ciudad de Panamá</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layout Principal -->
+    <div id="admin-app-layout" class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Barra Lateral (Sidebar) con Identidad Oficial DIAMANTE BOX S.A. -->
+        <aside class="w-full lg:w-72 bg-[#0A2259] text-white flex-shrink-0 flex flex-col justify-between shadow-xl z-20 no-print">
+            <div>
+                <!-- Contenedor Blanco del Logotipo Oficial DIAMANTE BOX S.A. -->
+                <div class="bg-white p-3.5 sm:p-4 border-b-4 border-[#9FA4AC] flex items-center justify-between gap-2">
+                    <div id="sidebar-logo-container" class="w-full max-w-[225px] sm:max-w-[245px] brand-logo-slot"></div>
+                    <!-- Botón Configuración Rápida en Móvil -->
+                    <button onclick="openConfigModal()" class="lg:hidden text-[#0A2259] hover:text-blue-700 p-2.5 rounded-xl bg-slate-100 active:scale-95 transition-transform" aria-label="Configurar empresa y tarifas">
+                        <i class="fa-solid fa-gear text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Navegación Principal Escritorio -->
+                <nav id="sidebar-nav" class="hidden lg:flex flex-col p-4 space-y-1.5">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all bg-white text-[#0A2259] shadow-md">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        <span>Panel Principal</span>
+                    </button>
+                    <button onclick="switchTab('cargas')" id="nav-cargas" class="nav-btn flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-box-open w-5 text-center"></i>
+                        <span>Cargas y Enlaces</span>
+                        <span id="badge-pendientes" class="ml-auto bg-amber-400 text-[#0A2259] text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('clientes')" id="nav-clientes" class="nav-btn flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-address-book w-5 text-center"></i>
+                        <span>Contactos / Clientes</span>
+                    </button>
+                    <button onclick="switchTab('facturacion')" id="nav-facturacion" class="nav-btn flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+                        <span>Creador de Facturas</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Panel de Tarifas Configurables (Escritorio) -->
+            <div class="hidden lg:block p-4 m-4 rounded-xl bg-white/10 border border-white/15 text-xs space-y-2">
+                <div class="flex items-center justify-between text-slate-200 font-semibold">
+                    <span><i class="fa-solid fa-sliders mr-1.5 text-sky-300"></i>Tarifas Activas</span>
+                    <button onclick="openConfigModal()" class="text-sky-300 hover:text-white underline font-medium">Configurar</button>
+                </div>
+                <div class="flex justify-between text-slate-300 pt-1">
+                    <span><i class="fa-solid fa-plane text-sky-300 mr-1"></i> Aéreo:</span>
+                    <span class="font-bold text-white" id="sidebar-rate-air">$2.50 / lb</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span><i class="fa-solid fa-ship text-teal-300 mr-1"></i> Marítimo:</span>
+                    <span class="font-bold text-white" id="sidebar-rate-sea">$18.00 / pie³</span>
+                </div>
+                <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+                    <span>Base de datos local</span>
+                    <button onclick="resetDemoData()" class="text-rose-300 hover:text-rose-200 underline" title="Restaurar datos de ejemplo">Reiniciar</button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- Barra Superior -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10 no-print">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <h2 id="page-title" class="text-base sm:text-xl font-extrabold text-[#0A2259] truncate">Panel de Control Logístico</h2>
+                        <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-widest bg-slate-100 text-[#0A2259] px-2.5 py-0.5 rounded-full border border-slate-200">DIAMANTE BOX S.A.</span>
+                    </div>
+                    <p id="page-subtitle" class="text-[11px] sm:text-xs text-slate-500 truncate">Resumen operativo de cargas aéreas, marítimas, clientes y facturación</p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button onclick="openConfigModal()" class="hidden lg:flex bg-slate-100 hover:bg-slate-200 text-[#0A2259] text-sm font-semibold px-3.5 py-2.5 rounded-xl items-center gap-2 transition-all" title="Configurar RUC, empresa, logo y tarifas">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Configurar</span>
+                    </button>
+                    <button onclick="switchTab('cargas'); openCargaModal();" class="bg-[#0A2259] hover:bg-[#133582] text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 sm:gap-2 transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Recibir<span class="hidden sm:inline"> Carga</span></span>
+                    </button>
+                    <button onclick="switchTab('facturacion')" class="hidden sm:flex bg-slate-100 hover:bg-slate-200 text-[#0A2259] text-sm font-semibold px-4 py-2.5 rounded-xl items-center gap-2 transition-all">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Nueva Factura</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Contenedor de Vistas -->
+            <div class="p-3.5 sm:p-6 lg:p-8 flex-1 overflow-y-auto space-y-5 sm:space-y-6">
+
+                <!-- ========================================== -->
+                <!-- VISTA 1: PANEL PRINCIPAL (DASHBOARD)       -->
+                <!-- ========================================== -->
+                <section id="view-dashboard" class="space-y-5 sm:space-y-6 fade-in">
+                    <!-- Tarjetas de Métricas -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">Cajas Pendientes</p>
+                                <h3 id="stat-pendientes" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+                                <p class="text-[11px] text-slate-500 mt-1 truncate">En bodega / tránsito</p>
+                            </div>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">Cajas Entregadas</p>
+                                <h3 id="stat-entregadas" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</h3>
+                                <p class="text-[11px] text-slate-500 mt-1 truncate">Despachadas</p>
+                            </div>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">Entregas Aéreas</p>
+                                <h3 id="stat-aereas" class="text-2xl sm:text-3xl font-extrabold text-[#0A2259] mt-1">0</h3>
+                                <p class="text-[11px] text-slate-500 mt-1 truncate" id="stat-aereas-peso">0.0 lb totales</p>
+                            </div>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-[#0A2259] flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                                <i class="fa-solid fa-plane-departure"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">Entregas Marítimas</p>
+                                <h3 id="stat-maritimas" class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-1">0</h3>
+                                <p class="text-[11px] text-slate-500 mt-1 truncate" id="stat-maritimas-vol">0.0 pie³ totales</p>
+                            </div>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                                <i class="fa-solid fa-ship"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resumen de Enlaces Recientes y Clientes con Carga Pendiente -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+                        <!-- Últimas Cargas Recibidas con Enlace Rápido -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-[#0A2259] text-sm sm:text-base">Últimas Cargas Recibidas y Enlaces</h3>
+                                    <p class="text-xs text-slate-500">Comparte el enlace de recepción directamente con el cliente</p>
+                                </div>
+                                <button onclick="switchTab('cargas')" class="text-xs font-semibold text-[#0A2259] hover:underline flex-shrink-0">Ver todas &rarr;</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-100 text-[11px] uppercase text-slate-400">
+                                            <th class="py-2.5 px-2">Tracking</th>
+                                            <th class="py-2.5 px-2">Cliente</th>
+                                            <th class="py-2.5 px-2">Vía</th>
+                                            <th class="py-2.5 px-2">Estado</th>
+                                            <th class="py-2.5 px-2 text-right">Enlace</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-recent-cargas" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Clientes Listos para Facturar -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-[#0A2259] text-sm sm:text-base">Clientes con Cajas Pendientes</h3>
+                                <p class="text-xs text-slate-500 mb-4">Genera su factura con un solo clic</p>
+                                <div id="dashboard-pending-clients" class="space-y-3"></div>
+                            </div>
+                            <button onclick="switchTab('facturacion')" class="mt-5 w-full py-2.5 px-4 bg-[#0A2259] hover:bg-[#133582] text-white font-semibold text-xs rounded-xl transition-colors">
+                                Ir al Creador de Facturas
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VISTA 2: CARGAS Y ENLACES DE RECEPCIÓN     -->
+                <!-- ========================================== -->
+                <section id="view-cargas" class="hidden space-y-5 fade-in">
+                    <!-- Barra de Filtros y Búsqueda -->
+                    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                            <button onclick="setCargaFilter('estado', 'ALL')" id="filter-est-ALL" class="filter-est-btn px-3 py-2 rounded-xl text-xs font-bold bg-[#0A2259] text-white whitespace-nowrap">Todas</button>
+                            <button onclick="setCargaFilter('estado', 'Pendiente')" id="filter-est-Pendiente" class="filter-est-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Pendientes</button>
+                            <button onclick="setCargaFilter('estado', 'Entregada')" id="filter-est-Entregada" class="filter-est-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Entregadas</button>
+                            <select id="filter-via-select" onchange="setCargaFilter('via', this.value)" class="ml-1 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border-0 focus:ring-2 focus:ring-[#0A2259]">
+                                <option value="ALL">Aéreo y Marítimo</option>
+                                <option value="Aéreo">Solo Aéreo ✈️</option>
+                                <option value="Marítimo">Solo Marítimo 🚢</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <div class="relative flex-1 sm:w-64">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                                <input type="text" id="search-carga-input" onkeyup="renderCargasTable()" placeholder="Buscar tracking, DIBOX o cliente..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#0A2259]">
+                            </div>
+                            <button onclick="openCargaModal()" class="bg-[#0A2259] hover:bg-[#133582] text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-plus"></i> Registrar Carga
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor de Cargas: Tarjetas en Celulares y Tabla en Escritorio -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <!-- Vista en Tarjetas para Celulares (< md) -->
+                        <div id="cargas-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
+
+                        <!-- Vista en Tabla para Tablet y Escritorio (>= md) -->
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b border-slate-200">
+                                        <th class="py-3.5 px-4 font-bold">Tracking / Fecha</th>
+                                        <th class="py-3.5 px-4 font-bold">Cliente / Casillero</th>
+                                        <th class="py-3.5 px-4 font-bold">Modalidad / Medida</th>
+                                        <th class="py-3.5 px-4 font-bold">Descripción</th>
+                                        <th class="py-3.5 px-4 font-bold">Enlace Carga Recibida</th>
+                                        <th class="py-3.5 px-4 font-bold">Estado</th>
+                                        <th class="py-3.5 px-4 font-bold text-right">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cargas-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VISTA 3: CONTACTOS / CLIENTES              -->
+                <!-- ========================================== -->
+                <section id="view-clientes" class="hidden space-y-5 fade-in">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+                        <div>
+                            <h3 class="font-bold text-[#0A2259] text-sm sm:text-base">Directorio de Clientes y Casilleros</h3>
+                            <p class="text-xs text-slate-500">Administra teléfonos, correos, direcciones de entrega y casilleros DIBOX</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <div class="relative flex-1 sm:w-72">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                                <input type="text" id="search-cliente-input" onkeyup="renderClientesGrid()" placeholder="Buscar por nombre, apellido o DIBOX..." class="w-full pl-8 pr-8 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#0A2259]">
+                                <button type="button" onclick="clearClienteSearch()" id="clear-cliente-search-btn" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 text-xs" title="Limpiar búsqueda">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                </button>
+                            </div>
+                            <button onclick="openClienteModal()" class="bg-[#0A2259] hover:bg-[#133582] text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fa-solid fa-user-plus"></i> Nuevo Contacto
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="clientes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VISTA 4: CREADOR DE FACTURAS (ANCHO TOTAL) -->
+                <!-- ========================================== -->
+                <section id="view-facturacion" class="hidden space-y-5 fade-in">
+                    <div class="space-y-6">
+                        <!-- Panel Superior de Selección y Configuración de Factura -->
+                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4 no-print">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <h3 class="font-bold text-[#0A2259] flex items-center gap-2 text-sm sm:text-base">
+                                    <i class="fa-solid fa-file-invoice text-[#0A2259]"></i>
+                                    Configurar Factura de Servicio
+                                </h3>
+                                <span class="text-xs text-slate-500">El documento inferior se extiende a todo el ancho de la página</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">1. Seleccionar Cliente</label>
+                                    <div class="relative mb-1.5">
+                                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-[11px]"></i>
+                                        <input type="text" id="invoice-client-search" oninput="filterInvoiceClientDropdown()" placeholder="Buscar nombre, apellido o DIBOX..." class="w-full pl-7 pr-7 py-1.5 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-[#0A2259]">
+                                        <button type="button" id="clear-invoice-client-search-btn" onclick="clearInvoiceClientSearch()" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-600 text-xs" title="Limpiar filtro">
+                                            <i class="fa-solid fa-circle-xmark"></i>
+                                        </button>
+                                    </div>
+                                    <select id="invoice-client-select" onchange="loadClientPackagesForInvoice()" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-[#0A2259]">
+                                        <option value="">-- Elige un cliente --</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Condición / Forma de Pago</label>
+                                    <select id="invoice-payment-method" onchange="updateInvoicePreview()" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50">
+                                        <option value="Contado / Yappy / ACH">Contado / Yappy / ACH</option>
+                                        <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                                        <option value="Efectivo en Sucursal">Efectivo en Sucursal</option>
+                                        <option value="Tarjeta de Crédito / Débito">Tarjeta de Crédito / Débito</option>
+                                        <option value="Crédito 15 Días">Crédito 15 Días</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Delivery ($)</label>
+                                    <input type="number" id="invoice-extra-charge" value="0" min="0" step="0.50" oninput="updateInvoicePreview()" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Impuesto / ITBMS (%)</label>
+                                    <input type="number" id="invoice-tax-rate" value="0.00" min="0" max="50" step="0.01" readonly class="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-slate-100 text-slate-600 font-semibold cursor-not-allowed">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pt-1">
+                                <div class="lg:col-span-6">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">2. Cajas Pendientes a Incluir</label>
+                                    <div id="invoice-packages-list" class="max-h-40 overflow-y-auto border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50 text-xs text-slate-500">
+                                        Selecciona un cliente para listar sus paquetes pendientes.
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-6 flex flex-col justify-between space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Observaciones / Instrucciones de Entrega</label>
+                                        <input type="text" id="invoice-notes" placeholder="Ej. Entregar en recepción / Incluye seguro básico" oninput="updateInvoicePreview()" class="w-full p-2.5 text-xs border border-slate-200 rounded-xl">
+                                    </div>
+
+                                    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 pt-1">
+                                        <button onclick="saveAndEmitInvoice()" class="bg-[#0A2259] hover:bg-[#133582] text-white font-semibold text-sm py-3 sm:py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-check-double"></i> Guardar Factura
+                                        </button>
+                                        <button id="btn-download-pdf" onclick="downloadCurrentInvoicePDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3 sm:py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+                                        </button>
+                                        <button onclick="printInvoiceDirect()" class="bg-slate-700 hover:bg-slate-800 text-white font-semibold text-sm py-3 sm:py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2" title="Imprimir en impresora">
+                                            <i class="fa-solid fa-print"></i> Imprimir
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloque Central: Documento de Factura Extendido al 100% del Ancho de Página -->
+                        <div class="w-full">
+                            <div id="invoice-print-area" class="w-full max-w-none bg-white p-4 sm:p-8 lg:p-10 rounded-2xl border border-slate-200 shadow-sm">
+                                <!-- Encabezado Completo de la Factura de Servicio -->
+                                <div class="flex flex-col sm:flex-row justify-between items-start border-b-2 border-[#0A2259] pb-5 gap-4">
+                                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                        <div id="invoice-logo-container" class="w-48 sm:w-56 flex-shrink-0 brand-logo-slot"></div>
+                                        <div class="text-xs text-slate-600 space-y-0.5 sm:border-l-2 sm:border-slate-200 sm:pl-4">
+                                            <p class="font-extrabold text-[#0A2259] text-sm">DIAMANTE BOX S.A.</p>
+                                            <p class="font-semibold text-slate-700" id="inv-company-ruc">RUC: 155748920-2-2026 | DV 48</p>
+                                            <p id="inv-company-address">Ciudad de Panamá • Tel: 6825-0736</p>
+                                            <p id="inv-company-email">carlosarauz@diamantebox.com</p>
+                                            <p class="text-[11px] text-slate-400">Servicio Internacional de Carga Aérea y Marítima</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-left sm:text-right bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl w-full sm:w-auto">
+                                        <span class="inline-block px-3 py-1 bg-[#0A2259] text-white text-[11px] font-bold uppercase tracking-wider rounded-full">Factura de Servicio</span>
+                                        <h2 id="prev-inv-number" class="text-xl sm:text-2xl font-extrabold text-[#0A2259] mt-1.5">FAC-0001</h2>
+                                        <p class="text-xs text-slate-600 mt-0.5">Emisión: <span id="prev-inv-date" class="font-semibold text-slate-800">--/--/----</span></p>
+                                        <p class="text-xs text-slate-600">Vence: <span id="prev-inv-due" class="font-semibold text-slate-800">--/--/----</span></p>
+                                        <p class="text-xs text-slate-600 mt-1">Estado: <span id="prev-inv-status" class="font-bold text-amber-600 uppercase">Borrador</span></p>
+                                    </div>
+                                </div>
+
+                                <!-- Datos Completos del Cliente Consignatario -->
+                                <div class="my-5 p-4 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cliente Consignatario</p>
+                                        <h4 id="prev-client-name" class="font-extrabold text-[#0A2259] text-base mt-0.5">Selecciona un cliente</h4>
+                                        <p id="prev-client-box" class="text-xs font-mono font-bold text-[#0A2259] bg-white inline-block px-2 py-0.5 rounded border border-slate-200 mt-1">Casillero: ---</p>
+                                    </div>
+                                    <div class="text-xs text-slate-600 space-y-1 md:border-l md:border-slate-200 md:pl-4">
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Contacto y Despacho</p>
+                                        <p id="prev-client-contact"><i class="fa-solid fa-phone text-slate-400 mr-1.5"></i>Teléfono / Correo: ---</p>
+                                        <p id="prev-client-address"><i class="fa-solid fa-location-dot text-slate-400 mr-1.5"></i>Dirección: ---</p>
+                                        <p><i class="fa-solid fa-credit-card text-slate-400 mr-1.5"></i>Pago: <span id="prev-payment-method" class="font-semibold text-slate-800">Contado / Yappy / ACH</span></p>
+                                    </div>
+                                </div>
+
+                                <!-- Tabla Completa de Detalle de Mercancía -->
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse my-2 min-w-[600px]">
+                                        <thead>
+                                            <tr class="bg-[#0A2259] text-white text-[11px] uppercase">
+                                                <th class="py-2.5 px-3 rounded-tl-lg">Guía / Tracking</th>
+                                                <th class="py-2.5 px-3">Enlace</th>
+                                                <th class="py-2.5 px-3">Modalidad</th>
+                                                <th class="py-2.5 px-3">Descripción de Carga</th>
+                                                <th class="py-2.5 px-3 text-right">Peso / Vol.</th>
+                                                <th class="py-2.5 px-3 text-right">Tarifa</th>
+                                                <th class="py-2.5 px-3 text-right rounded-tr-lg">Importe</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="prev-inv-items" class="divide-y divide-slate-200 text-xs">
+                                            <tr>
+                                                <td colspan="7" class="py-8 text-center text-slate-400 italic">No hay paquetes seleccionados para esta factura.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Pie de Factura: Condiciones + Desglose de Totales -->
+                                <div class="mt-6 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                                    <div class="md:col-span-7 space-y-2 text-[11px] text-slate-500">
+                                        <p class="font-bold text-slate-700 uppercase">Observaciones y Condiciones del Servicio:</p>
+                                        <p id="prev-inv-notes" class="text-slate-600 italic">Sin observaciones adicionales.</p>
+                                        <ul class="list-disc pl-4 space-y-0.5 text-[10px] text-slate-400 pt-1">
+                                            <li>La mercancía debe ser verificada al momento de la entrega o retiro en sucursal.</li>
+                                            <li>El cálculo aéreo se realiza por libra ($2.50/lb) y el marítimo por pie cúbico ($18.00/ft³).</li>
+                                            <li>Conserve este comprobante como soporte oficial de entrega y pago en DIAMANTE BOX S.A.</li>
+                                        </ul>
+                                        <div class="pt-4 flex flex-wrap gap-8">
+                                            <div class="w-40 border-t border-slate-300 pt-1 text-[10px] text-slate-500">Entregado por (DIAMANTE BOX)</div>
+                                            <div class="w-40 border-t border-slate-300 pt-1 text-[10px] text-slate-500">Recibido conforme (Cliente)</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="md:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+                                        <div class="flex justify-between text-slate-600">
+                                            <span>Subtotal Flete:</span>
+                                            <span id="prev-inv-subtotal" class="font-semibold">$0.00</span>
+                                        </div>
+                                        <div class="flex justify-between text-slate-600">
+                                            <span>Delivery:</span>
+                                            <span id="prev-inv-extra" class="font-semibold">$0.00</span>
+                                        </div>
+                                        <div class="flex justify-between text-slate-600">
+                                            <span>Impuestos (ITBMS <span id="prev-inv-tax-pct">0</span>%):</span>
+                                            <span id="prev-inv-tax" class="font-semibold">$0.00</span>
+                                        </div>
+                                        <div class="flex justify-between text-base font-extrabold text-[#0A2259] border-t-2 border-[#0A2259] pt-2">
+                                            <span>TOTAL A PAGAR:</span>
+                                            <span id="prev-inv-total">$0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Historial de Facturas Emitidas -->
+                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+                            <h4 class="font-bold text-sm text-[#0A2259] mb-3">Historial de Facturas Emitidas</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                                            <th class="py-2.5 px-3">N° Factura</th>
+                                            <th class="py-2.5 px-3">Fecha</th>
+                                            <th class="py-2.5 px-3">Cliente</th>
+                                            <th class="py-2.5 px-3">Cajas</th>
+                                            <th class="py-2.5 px-3">Total</th>
+                                            <th class="py-2.5 px-3 text-right">PDF / Ver</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="invoices-history-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Barra de Navegación Inferior Táctil para Celulares (< lg) -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 bg-[#0A2259] text-white border-t border-white/15 z-30 flex items-center justify-around py-1.5 px-1 shadow-2xl no-print">
+        <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-white bg-white/15 min-w-[68px]">
+            <i class="fa-solid fa-chart-pie text-base"></i>
+            <span class="text-[10px] font-bold mt-1">Inicio</span>
+        </button>
+        <button onclick="switchTab('cargas')" id="mnav-cargas" class="mnav-btn relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-300 min-w-[68px]">
+            <i class="fa-solid fa-box-open text-base"></i>
+            <span id="mbadge-pendientes" class="absolute top-1 right-2.5 bg-amber-400 text-[#0A2259] text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+            <span class="text-[10px] font-semibold mt-1">Cargas</span>
+        </button>
+        <button onclick="switchTab('clientes')" id="mnav-clientes" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-300 min-w-[68px]">
+            <i class="fa-solid fa-address-book text-base"></i>
+            <span class="text-[10px] font-semibold mt-1">Clientes</span>
+        </button>
+        <button onclick="switchTab('facturacion')" id="mnav-facturacion" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-300 min-w-[68px]">
+            <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+            <span class="text-[10px] font-semibold mt-1">Facturas</span>
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: REGISTRAR / EDITAR CARGA          -->
+    <!-- ========================================== -->
+    <div id="modal-carga" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 id="modal-carga-title" class="font-bold text-[#0A2259] text-lg">Registrar Carga Recibida</h3>
+                <button onclick="closeModal('modal-carga')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-carga" onsubmit="saveCarga(event)" class="p-5 space-y-4">
+                <input type="hidden" id="carga-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Cliente Destinatario *</label>
+                    <select id="carga-cliente" required class="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-[#0A2259]"></select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Modalidad de Envío *</label>
+                        <select id="carga-via" onchange="updateCargaMeasureLabel()" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 font-semibold text-[#0A2259]">
+                            <option value="Aéreo">✈️ Aéreo</option>
+                            <option value="Marítimo">🚢 Marítimo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="carga-medida-label" class="block text-xs font-bold text-slate-600 mb-1">Peso (Libras) *</label>
+                        <input type="number" id="carga-medida" step="0.1" min="0.1" required placeholder="Ej. 4.5" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Número de Tracking *</label>
+                        <input type="text" id="carga-tracking" required placeholder="1Z999AA10123456784" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Estado Actual *</label>
+                        <select id="carga-estado" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50">
+                            <option value="Pendiente">🟡 Pendiente (En bodega/tránsito)</option>
+                            <option value="Entregada">🟢 Entregada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Descripción de Contenido *</label>
+                    <input type="text" id="carga-descripcion" required placeholder="Ej. 2 Cajas - Repuestos electrónicos y ropa" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Enlace Externo o Foto de Recepción (Opcional)</label>
+                    <input type="url" id="carga-foto-url" placeholder="https://..." class="w-full p-2.5 text-xs border border-slate-200 rounded-xl">
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                        <label for="carga-foto-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-[#0A2259] rounded-xl text-xs font-semibold transition-colors">
+                            <i class="fa-solid fa-camera"></i> Subir / Tomar Foto
+                        </label>
+                        <input type="file" id="carga-foto-file" accept="image/*" class="hidden" onchange="handleCargaModalPhotoUpload(event)">
+                        <span id="carga-foto-file-status" class="text-[11px] text-slate-500">Sin imagen adjunta</span>
+                        <button type="button" id="carga-foto-clear-btn" onclick="clearCargaModalPhoto()" class="hidden text-[11px] text-rose-600 hover:underline font-semibold">Quitar</button>
+                    </div>
+                    <div id="carga-foto-preview-box" class="hidden mt-2 relative w-full h-32 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                        <img id="carga-foto-preview-img" src="" alt="Vista previa de paquete" class="w-full h-full object-cover">
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-link text-[#0A2259]"></i> El sistema generará automáticamente un enlace único de recepción para compartir al cliente.</p>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-carga')" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-[#0A2259] rounded-xl hover:bg-[#133582] shadow-md">Guardar y Generar Enlace</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: COMPROBANTE / ENLACE DE RASTREO   -->
+    <!-- ========================================== -->
+    <div id="modal-tracking-link" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in border border-slate-200">
+            <div class="bg-white p-4 border-b-4 border-[#0A2259] flex items-center justify-between sticky top-0 z-10">
+                <div class="w-44 brand-logo-slot" id="tracking-modal-logo"></div>
+                <button onclick="closeModal('modal-tracking-link')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="bg-[#0A2259] text-white px-5 py-2.5 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-200"><i class="fa-solid fa-circle-check mr-1.5"></i>Notificación de Carga Recibida</span>
+                <span id="trk-modal-via-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15">Aéreo</span>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Consignatario:</span>
+                        <span id="trk-modal-client" class="font-bold text-[#0A2259]">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Tracking:</span>
+                        <span id="trk-modal-tracking" class="font-mono font-bold text-[#0A2259]">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Contenido:</span>
+                        <span id="trk-modal-desc" class="font-medium text-slate-700 text-right max-w-[200px]">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Peso / Volumen:</span>
+                        <span id="trk-modal-medida" class="font-bold text-slate-800">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Estado:</span>
+                        <span id="trk-modal-estado" class="font-bold text-amber-600">Pendiente</span>
+                    </div>
+                </div>
+
+                <!-- Cuadro Interactivo para Subir / Mostrar Foto de la Carga Recibida -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-[11px] font-bold uppercase text-slate-400">Foto de Carga Recibida</label>
+                        <div class="flex items-center gap-2">
+                            <label for="trk-modal-photo-input" class="cursor-pointer text-[11px] font-bold text-[#0A2259] hover:underline flex items-center gap-1">
+                                <i class="fa-solid fa-camera"></i> <span id="trk-modal-photo-action-label">Subir foto</span>
+                            </label>
+                            <button type="button" id="trk-modal-photo-remove-btn" onclick="removeTrackingModalPhoto()" class="hidden text-[11px] font-bold text-rose-600 hover:underline">
+                                Quitar
+                            </button>
+                        </div>
+                    </div>
+
+                    <input type="file" id="trk-modal-photo-input" accept="image/*" class="hidden" onchange="handleTrackingModalPhotoUpload(event)">
+
+                    <!-- Zona vacía clickeable para cargar fotografía -->
+                    <label for="trk-modal-photo-input" id="trk-modal-photo-dropzone" class="cursor-pointer flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-300 hover:border-[#0A2259] bg-slate-50 hover:bg-blue-50/40 rounded-2xl transition-all text-center">
+                        <div class="w-10 h-10 rounded-full bg-white shadow-sm text-[#0A2259] flex items-center justify-center mb-1.5">
+                            <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                        </div>
+                        <p class="text-xs font-bold text-[#0A2259]">Toca aquí para subir o tomar foto de la caja</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">JPG, PNG o WEBP • Compresión automática</p>
+                    </label>
+
+                    <!-- Vista previa en miniatura cuando ya existe foto cargada -->
+                    <div id="trk-modal-photo-preview-wrap" class="hidden relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+                        <img id="trk-modal-photo-img" src="" alt="Foto de carga recibida" class="w-full h-44 object-cover block">
+                        <div class="bg-slate-900/70 text-white px-3 py-1.5 flex items-center justify-between text-[11px]">
+                            <span><i class="fa-solid fa-image text-emerald-400 mr-1"></i>Evidencia fotográfica adjunta</span>
+                            <label for="trk-modal-photo-input" class="cursor-pointer underline font-semibold text-sky-300 hover:text-white">Cambiar foto</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Enlace Único de Carga Recibida</label>
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" id="trk-modal-url" readonly class="w-full p-2.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-xl text-slate-700">
+                        <button onclick="copyTrackingUrl()" class="p-2.5 bg-[#0A2259] hover:bg-[#133582] text-white rounded-xl text-xs font-semibold flex-shrink-0" title="Copiar enlace">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    <button onclick="copyTrackingUrl()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-[#0A2259] font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-link"></i> Copiar Enlace
+                    </button>
+                    <button onclick="shareWhatsAppLink()" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Enviar WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: CREAR / EDITAR CONTACTO           -->
+    <!-- ========================================== -->
+    <div id="modal-cliente" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 id="modal-cliente-title" class="font-bold text-[#0A2259] text-lg">Nuevo Contacto / Cliente</h3>
+                <button onclick="closeModal('modal-cliente')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-cliente" onsubmit="saveCliente(event)" class="p-5 space-y-4">
+                <input type="hidden" id="cliente-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nombre Completo o Empresa *</label>
+                        <input type="text" id="cliente-nombre" required placeholder="Ej. Carlos Mendoza" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Casillero *</label>
+                        <input type="text" id="cliente-casillero" required placeholder="DIBOX-004" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl font-mono uppercase">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono / WhatsApp *</label>
+                        <input type="tel" id="cliente-telefono" required placeholder="+507 6000-0000" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Correo Electrónico</label>
+                        <input type="email" id="cliente-email" placeholder="cliente@correo.com" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Dirección de Entrega *</label>
+                    <input type="text" id="cliente-direccion" required placeholder="Ciudad, Calle, Edificio / Casa" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-cliente')" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-[#0A2259] rounded-xl hover:bg-[#133582] shadow-md">Guardar Contacto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: CONFIGURACIÓN EMPRESA Y TARIFAS   -->
+    <!-- ========================================== -->
+    <div id="modal-config" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="font-bold text-[#0A2259] text-lg">Configuración DIAMANTE BOX S.A.</h3>
+                <button onclick="closeModal('modal-config')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveConfig(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Logotipo Oficial de la Empresa</label>
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3">
+                        <div class="w-36 brand-logo-slot bg-white p-1.5 rounded-lg border border-slate-100"></div>
+                        <div class="flex flex-col gap-1.5 text-right">
+                            <label for="config-logo-file" class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#0A2259] hover:bg-[#133582] text-white rounded-lg text-[11px] font-semibold">
+                                <i class="fa-solid fa-image"></i> Subir Imagen
+                            </label>
+                            <input type="file" id="config-logo-file" accept="image/*" class="hidden" onchange="handleCompanyLogoUpload(event)">
+                            <button type="button" onclick="resetCompanyLogoToOfficial()" class="text-[11px] text-slate-500 hover:text-[#0A2259] underline">Usar vector oficial</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">RUC / DV de la Empresa (Factura)</label>
+                    <input type="text" id="config-ruc" required class="w-full p-2.5 text-sm border border-slate-200 rounded-xl font-mono">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tarifa Aérea ($ por lb)</label>
+                        <input type="number" id="config-rate-air" step="0.01" min="0.1" required class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tarifa Marítima ($ por pie³)</label>
+                        <input type="number" id="config-rate-sea" step="0.01" min="0.1" required class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Dirección y Teléfono en Factura</label>
+                    <input type="text" id="config-address" required class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Correo Corporativo</label>
+                    <input type="email" id="config-email" required class="w-full p-2.5 text-sm border border-slate-200 rounded-xl">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-config')" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-[#0A2259] rounded-xl">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LÓGICA DE BASE DE DATOS Y APLICACIÓN       -->
+    <!-- ========================================== -->
+    <script>
+        const STORAGE_KEY = 'diamante_box_sa_db_v3';
+
+        // Vector SVG fiel al logotipo oficial DIAMANTE BOX S.A. (diamante box NUEVOS-01.png)
+        const OFFICIAL_DIAMANTE_BOX_LOGO_SVG = `
+            <svg viewBox="0 0 640 245" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DIAMANTE BOX S.A.">
+                <g transform="translate(8, 12)">
+                    <!-- Solapa trasera izquierda de la caja -->
+                    <polygon points="34,76 74,66 108,76 68,88" fill="#081F5C"/>
+                    <!-- Solapa trasera derecha de la caja -->
+                    <polygon points="196,76 156,66 122,76 162,88" fill="#081F5C"/>
+
+                    <!-- Contorno exterior blanco de respaldo para el diamante -->
+                    <path d="M 48 48 C 72 14, 158 14, 182 48 L 194 64 L 115 138 L 36 64 Z" fill="#FFFFFF"/>
+
+                    <!-- Faceta superior izquierda azul marino + destello plateado de 4 puntas -->
+                    <path d="M 48 48 C 62 30, 82 22, 102 20 L 76 48 L 36 64 Z" fill="#081F5C"/>
+                    <path d="M 42 46 Q 68 45 76 26 Q 78 46 95 48 Q 76 50 72 70 Q 70 50 42 46 Z" fill="#9FA3A9"/>
+
+                    <!-- Faceta superior central gris plateado -->
+                    <path d="M 106 20 C 128 20, 148 26, 162 38 L 144 48 L 80 48 Z" fill="#9FA3A9"/>
+
+                    <!-- Faceta superior derecha blanca con borde azul -->
+                    <path d="M 166 41 C 174 47, 180 54, 188 62 L 148 49 Z" fill="#FFFFFF"/>
+
+                    <!-- Faceta inferior izquierda azul marino -->
+                    <path d="M 38 68 L 75 53 L 98 124 Z" fill="#081F5C"/>
+
+                    <!-- Faceta inferior central gris plateado -->
+                    <path d="M 80 53 L 143 53 L 115 129 Z" fill="#9FA3A9"/>
+
+                    <!-- Faceta inferior derecha gris plateado -->
+                    <path d="M 148 53 L 190 65 L 132 124 Z" fill="#9FA3A9"/>
+
+                    <!-- Líneas estructurales azul marino del diamante -->
+                    <path d="M 48 48 C 72 14, 158 14, 182 48 L 194 64 L 115 138 L 36 64 Z" fill="none" stroke="#081F5C" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M 36 64 Q 115 44 194 64" fill="none" stroke="#081F5C" stroke-width="5"/>
+                    <path d="M 76 49 L 101 129 M 146 49 L 129 129" stroke="#081F5C" stroke-width="5" stroke-linecap="round"/>
+
+                    <!-- Cuerpo frontal izquierdo de la caja -->
+                    <polygon points="34,96 113,115 113,212 34,168" fill="#081F5C"/>
+                    <!-- Cuerpo frontal derecho de la caja -->
+                    <polygon points="196,96 117,115 117,212 196,168" fill="#081F5C"/>
+
+                    <!-- Solapa frontal izquierda abierta (azul con borde blanco) -->
+                    <polygon points="34,82 113,104 94,132 12,106" fill="#081F5C" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+
+                    <!-- Solapa frontal derecha abierta (blanca con contorno azul marino) -->
+                    <polygon points="196,82 117,104 136,132 218,106" fill="#FFFFFF" stroke="#081F5C" stroke-width="5" stroke-linejoin="round"/>
+                </g>
+
+                <!-- Tipografía futurista inclinada DIAMANTE BOX S.A + barra gris plateada inferior -->
+                <g transform="translate(236, 56)">
+                    <g transform="skewX(-16)">
+                        <!-- DIAMANTE en gris plateado -->
+                        <text x="18" y="34" fill="#9A9EA4" font-family="'Eurostile', 'Bank Gothic', 'Orbitron', 'Arial Black', sans-serif" font-weight="900" font-size="33" letter-spacing="4.5">DIAMANTE</text>
+
+                        <!-- BOX geométrico grueso en azul marino -->
+                        <!-- Letra B -->
+                        <path d="M 12 48 H 76 Q 90 48 90 61 V 72 Q 90 80 80 83 Q 92 86 92 96 V 107 Q 92 120 76 120 H 12 Z M 35 64 V 76 H 66 Q 70 76 70 70 Q 70 64 66 64 Z M 35 90 V 104 H 68 Q 72 104 72 97 Q 72 90 68 90 Z" fill="#081F5C"/>
+                        <!-- Letra O -->
+                        <path d="M 106 62 Q 106 48 122 48 H 174 Q 190 48 190 62 V 106 Q 190 120 174 120 H 122 Q 106 120 106 106 Z M 130 66 V 102 H 166 V 66 Z" fill="#081F5C"/>
+                        <!-- Letra X -->
+                        <path d="M 202 48 H 231 L 250 71 L 269 48 H 298 L 266 84 L 300 120 H 270 L 250 96 L 230 120 H 200 L 234 84 Z" fill="#081F5C"/>
+
+                        <!-- S.A en gris plateado -->
+                        <text x="304" y="120" fill="#9A9EA4" font-family="'Eurostile', 'Bank Gothic', 'Arial Black', sans-serif" font-weight="900" font-size="22" letter-spacing="1.5">S.A</text>
+
+                        <!-- Barra inferior gris plateada redondeada -->
+                        <rect x="6" y="136" width="336" height="22" rx="11" ry="11" fill="#A0A4AA"/>
+                    </g>
+                </g>
+            </svg>
+        `;
+
+        const defaultData = {
+            tariffs: { air: 2.50, sea: 18.00 },
+            company: {
+                name: 'DIAMANTE BOX S.A.',
+                ruc: 'RUC: 155748920-2-2026 | DV 48',
+                address: 'Ciudad de Panamá • Tel: 6825-0736',
+                email: 'carlosarauz@diamantebox.com',
+                logoData: ''
+            },
+            clientes: [
+                {
+                    id: 'cli-1',
+                    nombre: 'Valeria Gómez',
+                    casillero: 'DIBOX-001',
+                    telefono: '+507 6412-8890',
+                    email: 'valeria.gomez@email.com',
+                    direccion: 'Costa del Este, Torre Optima, Piso 8'
+                },
+                {
+                    id: 'cli-2',
+                    nombre: 'Roberto Morales (TechStore)',
+                    casillero: 'DIBOX-002',
+                    telefono: '+507 6789-3321',
+                    email: 'compras@techstore.pa',
+                    direccion: 'Vía España, Plaza Comercial Local 14'
+                },
+                {
+                    id: 'cli-3',
+                    nombre: 'Andrea Castillo',
+                    casillero: 'DIBOX-003',
+                    telefono: '+507 6234-9901',
+                    email: 'acastillo@design.com',
+                    direccion: 'San Francisco, Calle 73, PH Horizon'
+                }
+            ],
+            cargas: [
+                {
+                    id: 'crg-101',
+                    clienteId: 'cli-1',
+                    tracking: '1Z999AA10123456784',
+                    via: 'Aéreo',
+                    medida: 4.5,
+                    descripcion: '2 Cajas - Calzado deportivo y accesorios',
+                    estado: 'Pendiente',
+                    fecha: '2026-11-26',
+                    tokenEnlace: 'DIBOX-8492-AIR',
+                    fotoUrl: '',
+                    fotoData: ''
+                },
+                {
+                    id: 'crg-102',
+                    clienteId: 'cli-2',
+                    tracking: 'MSC-98234110-SEA',
+                    via: 'Marítimo',
+                    medida: 6.2,
+                    descripcion: 'Pallet consolidado - Monitores y soportes',
+                    estado: 'Pendiente',
+                    fecha: '2026-11-25',
+                    tokenEnlace: 'DIBOX-3104-SEA',
+                    fotoUrl: '',
+                    fotoData: ''
+                },
+                {
+                    id: 'crg-103',
+                    clienteId: 'cli-2',
+                    tracking: '9400111899562537',
+                    via: 'Aéreo',
+                    medida: 2.0,
+                    descripcion: '1 Caja - Cables HDMI y adaptadores USB-C',
+                    estado: 'Pendiente',
+                    fecha: '2026-11-27',
+                    tokenEnlace: 'DIBOX-5519-AIR',
+                    fotoUrl: '',
+                    fotoData: ''
+                },
+                {
+                    id: 'crg-104',
+                    clienteId: 'cli-3',
+                    tracking: 'TBA309812736451',
+                    via: 'Aéreo',
+                    medida: 3.2,
+                    descripcion: '1 Caja - Lámparas LED decorativas',
+                    estado: 'Entregada',
+                    fecha: '2026-11-21',
+                    tokenEnlace: 'DIBOX-1920-AIR',
+                    fotoUrl: '',
+                    fotoData: ''
+                }
+            ],
+            facturas: [
+                {
+                    id: 'FAC-0001',
+                    fecha: '2026-11-21',
+                    clienteId: 'cli-3',
+                    items: [
+                        { tracking: 'TBA309812736451', via: 'Aéreo', descripcion: '1 Caja - Lámparas LED decorativas', medida: 3.2, monto: 8.00 }
+                    ],
+                    subtotal: 8.00,
+                    extra: 0,
+                    taxPct: 0,
+                    tax: 0.00,
+                    total: 8.00,
+                    notas: 'Entregado en sucursal'
+                }
+            ]
+        };
+
+        let appState = loadDatabase();
+        let currentFilters = { estado: 'ALL', via: 'ALL' };
+        let activeTrackingCargaId = null;
+        let tempModalCargaPhotoData = '';
+
+        function compressImageFile(file, maxDimension = 850, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => reject(new Error('No se pudo procesar la imagen'));
+                    img.src = event.target.result;
+                };
+                reader.onerror = () => reject(new Error('Error leyendo archivo'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function loadDatabase() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+                    return JSON.parse(JSON.stringify(defaultData));
+                }
+                const parsed = JSON.parse(raw);
+                if (!parsed.company) parsed.company = defaultData.company;
+                if (!parsed.company.ruc) parsed.company.ruc = defaultData.company.ruc;
+                return parsed;
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultData));
+            }
+        }
+
+        function saveDatabase() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Error guardando datos locales', e);
+            }
+            refreshAllUI();
+        }
+
+        function resetDemoData() {
+            appState = JSON.parse(JSON.stringify(defaultData));
+            saveDatabase();
+            showToast('Datos de demostración restaurados correctamente', 'info');
+        }
+
+        // ==========================================
+        // NAVEGACIÓN Y TABS
+        // ==========================================
+        function switchTab(tabName) {
+            document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-[#0A2259]', 'shadow-md', 'font-semibold');
+                btn.classList.add('text-slate-200', 'hover:bg-white/10', 'hover:text-white', 'font-medium');
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-200', 'hover:bg-white/10', 'hover:text-white', 'font-medium');
+                activeBtn.classList.add('bg-white', 'text-[#0A2259]', 'shadow-md', 'font-semibold');
+            }
+
+            // Actualizar barra de navegación inferior en móviles
+            document.querySelectorAll('.mnav-btn').forEach(btn => {
+                btn.classList.remove('text-white', 'bg-white/15');
+                btn.classList.add('text-slate-300');
+            });
+            const activeMobileBtn = document.getElementById(`mnav-${tabName}`);
+            if (activeMobileBtn) {
+                activeMobileBtn.classList.remove('text-slate-300');
+                activeMobileBtn.classList.add('text-white', 'bg-white/15');
+            }
+
+            const titles = {
+                dashboard: ['Panel de Control Logístico', 'Resumen operativo de cargas aéreas, marítimas, clientes y facturación'],
+                cargas: ['Gestión de Cargas y Enlaces', 'Control aéreo y marítimo, enlaces de rastreo y entregas'],
+                clientes: ['Contactos y Casilleros', 'Clientes, direcciones de entrega y paquetes asociados'],
+                facturacion: ['Creador de Facturas', 'Liquida cargas pendientes, imprime o descarga en PDF']
+            };
+            document.getElementById('page-title').textContent = titles[tabName][0];
+            document.getElementById('page-subtitle').textContent = titles[tabName][1];
+
+            if (tabName === 'facturacion') {
+                populateInvoiceClientDropdown();
+                renderInvoicesHistory();
+            }
+        }
+
+        // ==========================================
+        // UTILIDADES Y CÁLCULOS
+        // ==========================================
+        function getClienteById(id) {
+            return appState.clientes.find(c => c.id === id);
+        }
+
+        function calculatePackageCost(carga) {
+            const rate = carga.via === 'Aéreo' ? appState.tariffs.air : appState.tariffs.sea;
+            return parseFloat((carga.medida * rate).toFixed(2));
+        }
+
+        function generateTrackingToken(via) {
+            const num = Math.floor(1000 + Math.random() * 9000);
+            const suffix = via === 'Aéreo' ? 'AIR' : 'SEA';
+            return `DIBOX-${num}-${suffix}`;
+        }
+
+        function getFullTrackingUrl(tokenOrCarga) {
+            const base = window.location.href.split('?')[0].split('#')[0];
+            const carga = typeof tokenOrCarga === 'object'
+                ? tokenOrCarga
+                : appState.cargas.find(c => c.tokenEnlace === tokenOrCarga || c.id === tokenOrCarga);
+
+            if (!carga) {
+                return `${base}?notificacion=1&token=${encodeURIComponent(tokenOrCarga)}`;
+            }
+
+            const cli = getClienteById(carga.clienteId);
+            const unit = carga.via === 'Aéreo' ? 'lb' : 'pie³';
+            const params = new URLSearchParams({
+                notificacion: '1',
+                token: carga.tokenEnlace || '',
+                cliente: cli ? cli.nombre : 'Cliente',
+                casillero: cli ? cli.casillero : '---',
+                tracking: carga.tracking || '',
+                via: carga.via || 'Aéreo',
+                medida: `${carga.medida} ${unit}`,
+                descripcion: carga.descripcion || '',
+                estado: carga.estado || 'Pendiente',
+                fecha: carga.fecha || ''
+            });
+
+            if (carga.fotoUrl) {
+                params.set('fotoUrl', carga.fotoUrl);
+            }
+
+            return `${base}?${params.toString()}`;
+        }
+
+        function renderPublicNotificationViewIfRequested() {
+            const params = new URLSearchParams(window.location.search);
+            const isNotif = params.get('notificacion') === '1' || params.has('rastreo');
+            if (!isNotif) return false;
+
+            const adminLayout = document.getElementById('admin-app-layout');
+            const mobileNav = document.getElementById('mobile-bottom-nav');
+            const publicView = document.getElementById('public-notification-view');
+
+            if (adminLayout) adminLayout.classList.add('hidden');
+            if (mobileNav) mobileNav.classList.add('hidden');
+            document.body.classList.remove('pb-20');
+
+            const token = params.get('token') || params.get('rastreo') || '';
+            const localCarga = appState.cargas.find(c => c.tokenEnlace === token || c.tracking === params.get('tracking'));
+            const localCliente = localCarga ? getClienteById(localCarga.clienteId) : null;
+
+            const via = params.get('via') || (localCarga ? localCarga.via : 'Aéreo');
+            const clienteNombre = params.get('cliente') || (localCliente ? localCliente.nombre : 'Consignatario');
+            const casillero = params.get('casillero') || (localCliente ? localCliente.casillero : '---');
+            const tracking = params.get('tracking') || (localCarga ? localCarga.tracking : '---');
+            const descripcion = params.get('descripcion') || (localCarga ? localCarga.descripcion : '---');
+            const medida = params.get('medida') || (localCarga ? `${localCarga.medida} ${localCarga.via === 'Aéreo' ? 'lb' : 'pie³'}` : '---');
+            const fecha = params.get('fecha') || (localCarga ? localCarga.fecha : '---');
+            const estado = params.get('estado') || (localCarga ? localCarga.estado : 'Pendiente');
+            const photoSrc = (localCarga && localCarga.fotoData) || params.get('fotoUrl') || (localCarga && localCarga.fotoUrl) || '';
+
+            document.getElementById('pub-trk-token').textContent = token || tracking;
+            document.getElementById('pub-trk-via-badge').textContent = via === 'Aéreo' ? '✈️ Aéreo' : '🚢 Marítimo';
+            document.getElementById('pub-trk-client').textContent = clienteNombre;
+            document.getElementById('pub-trk-box').textContent = casillero;
+            document.getElementById('pub-trk-tracking').textContent = tracking;
+            document.getElementById('pub-trk-desc').textContent = descripcion;
+            document.getElementById('pub-trk-medida').textContent = medida;
+            document.getElementById('pub-trk-fecha').textContent = fecha;
+
+            const estadoEl = document.getElementById('pub-trk-estado');
+            estadoEl.textContent = estado;
+            estadoEl.className = estado === 'Entregada'
+                ? 'font-bold text-emerald-600'
+                : 'font-bold text-amber-600';
+
+            const photoWrap = document.getElementById('pub-trk-photo-wrap');
+            const photoImg = document.getElementById('pub-trk-photo-img');
+            if (photoSrc) {
+                photoImg.src = photoSrc;
+                photoWrap.classList.remove('hidden');
+            } else {
+                photoWrap.classList.add('hidden');
+            }
+
+            if (publicView) publicView.classList.remove('hidden');
+            return true;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                info: 'bg-[#0A2259] text-white',
+                warning: 'bg-amber-500 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function copyTextFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Enlace copiado al portapapeles');
+            } catch (err) {
+                showToast('No se pudo copiar automáticamente', 'warning');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // RENDERIZADO DASHBOARD
+        // ==========================================
+        function renderDashboard() {
+            const pendientes = appState.cargas.filter(c => c.estado === 'Pendiente');
+            const entregadas = appState.cargas.filter(c => c.estado === 'Entregada');
+            const aereas = appState.cargas.filter(c => c.via === 'Aéreo');
+            const maritimas = appState.cargas.filter(c => c.via === 'Marítimo');
+
+            const totalLb = aereas.reduce((acc, c) => acc + Number(c.medida), 0);
+            const totalPie3 = maritimas.reduce((acc, c) => acc + Number(c.medida), 0);
+
+            document.getElementById('stat-pendientes').textContent = pendientes.length;
+            document.getElementById('stat-entregadas').textContent = entregadas.length;
+            document.getElementById('stat-aereas').textContent = aereas.length;
+            document.getElementById('stat-aereas-peso').textContent = `${totalLb.toFixed(1)} lb totales`;
+            document.getElementById('stat-maritimas').textContent = maritimas.length;
+            document.getElementById('stat-maritimas-vol').textContent = `${totalPie3.toFixed(1)} pie³ totales`;
+
+            const recentTbody = document.getElementById('dashboard-recent-cargas');
+            const recentList = [...appState.cargas].reverse().slice(0, 5);
+            recentTbody.innerHTML = recentList.map(c => {
+                const cli = getClienteById(c.clienteId);
+                const viaBadge = c.via === 'Aéreo'
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-[#0A2259]"><i class="fa-solid fa-plane text-[10px]"></i> Aéreo</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-50 text-teal-700"><i class="fa-solid fa-ship text-[10px]"></i> Marítimo</span>`;
+
+                const estBadge = c.estado === 'Entregada'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Entregada</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Pendiente</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-2 font-mono text-xs font-semibold text-slate-700">${c.tracking}</td>
+                        <td class="py-3 px-2 font-medium text-slate-800">${cli ? cli.nombre : 'Sin asignar'}</td>
+                        <td class="py-3 px-2">${viaBadge}</td>
+                        <td class="py-3 px-2">${estBadge}</td>
+                        <td class="py-3 px-2 text-right">
+                            <button onclick="openTrackingLinkModal('${c.id}')" class="text-xs font-semibold text-[#0A2259] hover:text-blue-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition-colors">
+                                <i class="fa-solid fa-link mr-1"></i>Ver
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const pendingClientsDiv = document.getElementById('dashboard-pending-clients');
+            const clientsWithPending = appState.clientes.map(cli => {
+                const count = pendientes.filter(c => c.clienteId === cli.id).length;
+                return { ...cli, pendingCount: count };
+            }).filter(c => c.pendingCount > 0);
+
+            if (clientsWithPending.length === 0) {
+                pendingClientsDiv.innerHTML = `<p class="text-xs text-slate-400 italic py-4 text-center">No hay cajas pendientes por facturar.</p>`;
+            } else {
+                pendingClientsDiv.innerHTML = clientsWithPending.map(cli => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div>
+                            <p class="text-xs font-bold text-[#0A2259]">${cli.nombre}</p>
+                            <p class="text-[11px] text-slate-500">${cli.casillero} • ${cli.pendingCount} caja(s) lista(s)</p>
+                        </div>
+                        <button onclick="quickInvoiceClient('${cli.id}')" class="px-3 py-1.5 bg-white border border-slate-200 hover:border-[#0A2259] text-[#0A2259] text-xs font-bold rounded-lg shadow-sm transition-all">
+                            Facturar
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateBadges() {
+            const count = appState.cargas.filter(c => c.estado === 'Pendiente').length;
+            const badge = document.getElementById('badge-pendientes');
+            if (badge) badge.textContent = count;
+            const mbadge = document.getElementById('mbadge-pendientes');
+            if (mbadge) mbadge.textContent = count;
+        }
+
+        // ==========================================
+        // CARGAS Y ENLACES
+        // ==========================================
+        function setCargaFilter(type, value) {
+            currentFilters[type] = value;
+            if (type === 'estado') {
+                document.querySelectorAll('.filter-est-btn').forEach(btn => {
+                    btn.classList.remove('bg-[#0A2259]', 'text-white', 'font-bold');
+                    btn.classList.add('bg-slate-100', 'text-slate-600', 'font-semibold');
+                });
+                const active = document.getElementById(`filter-est-${value}`);
+                if (active) {
+                    active.classList.remove('bg-slate-100', 'text-slate-600', 'font-semibold');
+                    active.classList.add('bg-[#0A2259]', 'text-white', 'font-bold');
+                }
+            }
+            renderCargasTable();
+        }
+
+        function renderCargasTable() {
+            const tbody = document.getElementById('cargas-table-body');
+            const mobileContainer = document.getElementById('cargas-mobile-cards');
+            const search = (document.getElementById('search-carga-input').value || '').toLowerCase();
+
+            const filtered = appState.cargas.filter(c => {
+                const cli = getClienteById(c.clienteId);
+                const cliName = cli ? cli.nombre.toLowerCase() : '';
+                const cliBox = cli ? cli.casillero.toLowerCase() : '';
+
+                const matchEstado = currentFilters.estado === 'ALL' || c.estado === currentFilters.estado;
+                const matchVia = currentFilters.via === 'ALL' || c.via === currentFilters.via;
+                const matchSearch = c.tracking.toLowerCase().includes(search) ||
+                                    c.descripcion.toLowerCase().includes(search) ||
+                                    c.tokenEnlace.toLowerCase().includes(search) ||
+                                    cliName.includes(search) ||
+                                    cliBox.includes(search);
+
+                return matchEstado && matchVia && matchSearch;
+            }).reverse();
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">No se encontraron cargas con los filtros seleccionados.</td></tr>`;
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = `<div class="py-10 px-4 text-center text-sm text-slate-400">No se encontraron cargas con los filtros seleccionados.</div>`;
+                }
+                return;
+            }
+
+            // Renderizado en tarjetas táctiles para celulares
+            if (mobileContainer) {
+                mobileContainer.innerHTML = filtered.map(c => {
+                    const cli = getClienteById(c.clienteId);
+                    const unit = c.via === 'Aéreo' ? 'lb' : 'ft³';
+                    const estPrice = calculatePackageCost(c);
+
+                    const statusBadge = c.estado === 'Entregada'
+                        ? `<button onclick="toggleCargaEstado('${c.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-circle-check"></i> Entregada</button>`
+                        : `<button onclick="toggleCargaEstado('${c.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-clock"></i> Pendiente</button>`;
+
+                    return `
+                        <div class="p-4 space-y-3 bg-white">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] font-mono font-bold bg-[#0A2259] text-white px-2 py-0.5 rounded">${cli ? cli.casillero : '---'}</span>
+                                    <h4 class="font-bold text-sm text-slate-800 mt-1">${cli ? cli.nombre : 'Cliente'}</h4>
+                                    <p class="font-mono text-xs text-slate-500">${c.tracking}</p>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            <p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${c.descripcion}</p>
+                            <div class="flex items-center justify-between text-xs text-slate-600">
+                                <span class="font-bold text-[#0A2259]"><i class="fa-solid ${c.via === 'Aéreo' ? 'fa-plane' : 'fa-ship'} mr-1"></i>${c.via} • ${c.medida} ${unit}</span>
+                                <span class="font-extrabold text-[#0A2259] text-sm">$${estPrice.toFixed(2)}</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <button onclick="openTrackingLinkModal('${c.id}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-[#0A2259] flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid ${c.fotoData ? 'fa-camera text-emerald-600' : 'fa-link'}"></i> ${c.tokenEnlace}
+                                </button>
+                                <button onclick="quickCopyLink('${c.tokenEnlace}')" class="p-2.5 rounded-xl bg-slate-100 text-[#0A2259]" title="Copiar enlace">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                                <button onclick="editCarga('${c.id}')" class="p-2.5 rounded-xl bg-slate-100 text-slate-600" title="Editar">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="deleteCarga('${c.id}')" class="p-2.5 rounded-xl bg-rose-50 text-rose-600" title="Eliminar">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            tbody.innerHTML = filtered.map(c => {
+                const cli = getClienteById(c.clienteId);
+                const unit = c.via === 'Aéreo' ? 'lb' : 'pie³';
+                const estPrice = calculatePackageCost(c);
+
+                const viaBadge = c.via === 'Aéreo'
+                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-[#0A2259]"><i class="fa-solid fa-plane"></i> Aéreo</span>`
+                    : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-50 text-teal-700"><i class="fa-solid fa-ship"></i> Marítimo</span>`;
+
+                const statusBtn = c.estado === 'Entregada'
+                    ? `<button onclick="toggleCargaEstado('${c.id}')" title="Clic para cambiar a Pendiente" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-colors"><i class="fa-solid fa-circle-check"></i> Entregada</button>`
+                    : `<button onclick="toggleCargaEstado('${c.id}')" title="Clic para marcar como Entregada" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition-colors"><i class="fa-solid fa-clock"></i> Pendiente</button>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3.5 px-4">
+                            <p class="font-mono font-bold text-xs text-slate-800">${c.tracking}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${c.fecha}</p>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <p class="font-semibold text-xs text-slate-800">${cli ? cli.nombre : 'Cliente eliminado'}</p>
+                            <span class="text-[10px] font-mono bg-slate-100 text-[#0A2259] font-bold px-1.5 py-0.5 rounded">${cli ? cli.casillero : '---'}</span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${viaBadge}
+                            <p class="text-xs font-semibold text-slate-600 mt-1">${c.medida} ${unit} <span class="text-slate-400">($${estPrice.toFixed(2)})</span></p>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs">${c.descripcion}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="openTrackingLinkModal('${c.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-[#0A2259] hover:text-white text-[#0A2259] rounded-lg text-xs font-mono font-bold transition-colors flex items-center gap-1.5">
+                                    <i class="fa-solid ${c.fotoData ? 'fa-camera text-emerald-500' : 'fa-up-right-from-square'} text-[10px]"></i> ${c.tokenEnlace}
+                                </button>
+                                <button onclick="quickCopyLink('${c.tokenEnlace}')" class="p-1.5 text-slate-400 hover:text-[#0A2259]" title="Copiar enlace directo">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">${statusBtn}</td>
+                        <td class="py-3.5 px-4 text-right space-x-1">
+                            <button onclick="editCarga('${c.id}')" class="p-2 text-slate-400 hover:text-[#0A2259] rounded-lg hover:bg-slate-100" title="Editar"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="deleteCarga('${c.id}')" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openCargaModal(cargaId = null) {
+            const select = document.getElementById('carga-cliente');
+            select.innerHTML = appState.clientes.map(c => `<option value="${c.id}">${c.casillero} - ${c.nombre}</option>`).join('');
+            const fileInput = document.getElementById('carga-foto-file');
+            if (fileInput) fileInput.value = '';
+
+            if (cargaId) {
+                const c = appState.cargas.find(item => item.id === cargaId);
+                document.getElementById('modal-carga-title').textContent = 'Editar Registro de Carga';
+                document.getElementById('carga-id').value = c.id;
+                document.getElementById('carga-cliente').value = c.clienteId;
+                document.getElementById('carga-via').value = c.via;
+                document.getElementById('carga-medida').value = c.medida;
+                document.getElementById('carga-tracking').value = c.tracking;
+                document.getElementById('carga-estado').value = c.estado;
+                document.getElementById('carga-descripcion').value = c.descripcion;
+                document.getElementById('carga-foto-url').value = c.fotoUrl || '';
+                tempModalCargaPhotoData = c.fotoData || '';
+            } else {
+                document.getElementById('modal-carga-title').textContent = 'Registrar Carga Recibida';
+                document.getElementById('form-carga').reset();
+                document.getElementById('carga-id').value = '';
+                tempModalCargaPhotoData = '';
+            }
+            updateCargaModalPhotoUI();
+            updateCargaMeasureLabel();
+            document.getElementById('modal-carga').classList.remove('hidden');
+        }
+
+        function updateCargaModalPhotoUI() {
+            const previewBox = document.getElementById('carga-foto-preview-box');
+            const previewImg = document.getElementById('carga-foto-preview-img');
+            const statusSpan = document.getElementById('carga-foto-file-status');
+            const clearBtn = document.getElementById('carga-foto-clear-btn');
+
+            if (tempModalCargaPhotoData) {
+                previewImg.src = tempModalCargaPhotoData;
+                previewBox.classList.remove('hidden');
+                statusSpan.textContent = 'Foto adjunta lista';
+                statusSpan.className = 'text-[11px] font-semibold text-emerald-600';
+                clearBtn.classList.remove('hidden');
+            } else {
+                previewImg.src = '';
+                previewBox.classList.add('hidden');
+                statusSpan.textContent = 'Sin imagen adjunta';
+                statusSpan.className = 'text-[11px] text-slate-500';
+                clearBtn.classList.add('hidden');
+            }
+        }
+
+        async function handleCargaModalPhotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                tempModalCargaPhotoData = await compressImageFile(file);
+                updateCargaModalPhotoUI();
+                showToast('Fotografía adjuntada correctamente');
+            } catch (err) {
+                showToast('No se pudo cargar la imagen seleccionada', 'warning');
+            }
+        }
+
+        function clearCargaModalPhoto() {
+            tempModalCargaPhotoData = '';
+            const fileInput = document.getElementById('carga-foto-file');
+            if (fileInput) fileInput.value = '';
+            updateCargaModalPhotoUI();
+        }
+
+        function updateCargaMeasureLabel() {
+            const via = document.getElementById('carga-via').value;
+            document.getElementById('carga-medida-label').textContent = via === 'Aéreo' ? 'Peso (Libras) *' : 'Volumen (Pies Cúbicos) *';
+        }
+
+        function saveCarga(e) {
+            e.preventDefault();
+            const id = document.getElementById('carga-id').value;
+            const via = document.getElementById('carga-via').value;
+            const payload = {
+                clienteId: document.getElementById('carga-cliente').value,
+                via: via,
+                medida: parseFloat(document.getElementById('carga-medida').value),
+                tracking: document.getElementById('carga-tracking').value.trim().toUpperCase(),
+                estado: document.getElementById('carga-estado').value,
+                descripcion: document.getElementById('carga-descripcion').value.trim(),
+                fotoUrl: document.getElementById('carga-foto-url').value.trim(),
+                fotoData: tempModalCargaPhotoData || ''
+            };
+
+            if (id) {
+                const idx = appState.cargas.findIndex(c => c.id === id);
+                appState.cargas[idx] = { ...appState.cargas[idx], ...payload };
+                saveDatabase();
+                closeModal('modal-carga');
+                showToast('Carga actualizada correctamente');
+            } else {
+                const newId = 'crg-' + Date.now();
+                const today = new Date().toISOString().split('T')[0];
+                const newCarga = {
+                    id: newId,
+                    ...payload,
+                    fecha: today,
+                    tokenEnlace: generateTrackingToken(via)
+                };
+                appState.cargas.push(newCarga);
+                saveDatabase();
+                closeModal('modal-carga');
+                showToast('Carga registrada y enlace generado');
+                openTrackingLinkModal(newId);
+            }
+        }
+
+        function editCarga(id) { openCargaModal(id); }
+
+        function deleteCarga(id) {
+            appState.cargas = appState.cargas.filter(c => c.id !== id);
+            saveDatabase();
+            showToast('Registro de carga eliminado', 'warning');
+        }
+
+        function toggleCargaEstado(id) {
+            const carga = appState.cargas.find(c => c.id === id);
+            if (!carga) return;
+            carga.estado = carga.estado === 'Pendiente' ? 'Entregada' : 'Pendiente';
+            saveDatabase();
+            showToast(`Estado actualizado a: ${carga.estado}`);
+        }
+
+        // ==========================================
+        // MODAL ENLACE DE CARGA RECIBIDA
+        // ==========================================
+        function renderTrackingModalPhoto(carga) {
+            const dropzone = document.getElementById('trk-modal-photo-dropzone');
+            const previewWrap = document.getElementById('trk-modal-photo-preview-wrap');
+            const previewImg = document.getElementById('trk-modal-photo-img');
+            const actionLabel = document.getElementById('trk-modal-photo-action-label');
+            const removeBtn = document.getElementById('trk-modal-photo-remove-btn');
+            const photoSrc = (carga && (carga.fotoData || carga.fotoUrl)) || '';
+
+            if (photoSrc) {
+                previewImg.src = photoSrc;
+                dropzone.classList.add('hidden');
+                previewWrap.classList.remove('hidden');
+                actionLabel.textContent = 'Cambiar foto';
+                removeBtn.classList.remove('hidden');
+            } else {
+                previewImg.src = '';
+                dropzone.classList.remove('hidden');
+                previewWrap.classList.add('hidden');
+                actionLabel.textContent = 'Subir foto';
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        async function handleTrackingModalPhotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !activeTrackingCargaId) return;
+            const carga = appState.cargas.find(c => c.id === activeTrackingCargaId);
+            if (!carga) return;
+
+            try {
+                const compressedDataUrl = await compressImageFile(file);
+                carga.fotoData = compressedDataUrl;
+                saveDatabase();
+                renderTrackingModalPhoto(carga);
+                document.getElementById('trk-modal-url').value = getFullTrackingUrl(carga);
+                showToast('Foto de la carga guardada correctamente');
+            } catch (err) {
+                showToast('Error al procesar la fotografía', 'warning');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function removeTrackingModalPhoto() {
+            if (!activeTrackingCargaId) return;
+            const carga = appState.cargas.find(c => c.id === activeTrackingCargaId);
+            if (!carga) return;
+            carga.fotoData = '';
+            carga.fotoUrl = '';
+            saveDatabase();
+            renderTrackingModalPhoto(carga);
+            document.getElementById('trk-modal-url').value = getFullTrackingUrl(carga);
+            showToast('Foto eliminada de la carga', 'info');
+        }
+
+        function openTrackingLinkModal(cargaId) {
+            const carga = appState.cargas.find(c => c.id === cargaId);
+            if (!carga) return;
+            activeTrackingCargaId = cargaId;
+            const cli = getClienteById(carga.clienteId);
+            const unit = carga.via === 'Aéreo' ? 'lb' : 'pie³';
+
+            document.getElementById('trk-modal-via-badge').textContent = carga.via === 'Aéreo' ? '✈️ Aéreo' : '🚢 Marítimo';
+            document.getElementById('trk-modal-client').textContent = cli ? `${cli.nombre} (${cli.casillero})` : '---';
+            document.getElementById('trk-modal-tracking').textContent = carga.tracking;
+            document.getElementById('trk-modal-desc').textContent = carga.descripcion;
+            document.getElementById('trk-modal-medida').textContent = `${carga.medida} ${unit}`;
+            document.getElementById('trk-modal-estado').textContent = carga.estado;
+            document.getElementById('trk-modal-estado').className = carga.estado === 'Entregada' ? 'font-bold text-emerald-600' : 'font-bold text-amber-600';
+            document.getElementById('trk-modal-url').value = getFullTrackingUrl(carga);
+
+            renderTrackingModalPhoto(carga);
+            document.getElementById('modal-tracking-link').classList.remove('hidden');
+        }
+
+        function quickCopyLink(token) {
+            copyTextFallback(getFullTrackingUrl(token));
+        }
+
+        function copyTrackingUrl() {
+            const url = document.getElementById('trk-modal-url').value;
+            copyTextFallback(url);
+        }
+
+        function formatClientWhatsAppNumber(rawPhone) {
+            let digits = (rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '50768250736';
+            if (digits.startsWith('00')) digits = digits.slice(2);
+            if (digits.length === 7 || digits.length === 8) {
+                digits = '507' + digits;
+            }
+            return digits;
+        }
+
+        function shareWhatsAppLink() {
+            const carga = appState.cargas.find(c => c.id === activeTrackingCargaId);
+            if (!carga) return;
+            const cli = getClienteById(carga.clienteId);
+            const url = getFullTrackingUrl(carga);
+            document.getElementById('trk-modal-url').value = url;
+
+            const unit = carga.via === 'Aéreo' ? 'lb' : 'pie³';
+            const destinoWhatsApp = formatClientWhatsAppNumber(cli ? cli.telefono : '');
+            const photoNote = (carga.fotoData || carga.fotoUrl) ? '\n*Foto:* Evidencia fotográfica adjunta' : '';
+            const msg = encodeURIComponent(
+                `Hola *${cli ? cli.nombre : 'Cliente'}*, te saludamos de *DIAMANTE BOX S.A.* 📦💎\n` +
+                `Tu carga ha sido recibida en nuestro sistema:\n\n` +
+                `*Casillero:* ${cli ? cli.casillero : '---'}\n` +
+                `*Tracking:* ${carga.tracking}\n` +
+                `*Modalidad:* ${carga.via} (${carga.medida} ${unit})\n` +
+                `*Contenido:* ${carga.descripcion}\n` +
+                `*Estado:* ${carga.estado}${photoNote}\n\n` +
+                `*Ver ficha completa de carga recibida:*\n${url}`
+            );
+            window.open(`https://wa.me/${destinoWhatsApp}?text=${msg}`, '_blank');
+        }
+
+        // ==========================================
+        // CONTACTOS / CLIENTES
+        // ==========================================
+        function clearClienteSearch() {
+            const input = document.getElementById('search-cliente-input');
+            if (input) input.value = '';
+            renderClientesGrid();
+        }
+
+        function renderClientesGrid() {
+            const grid = document.getElementById('clientes-grid');
+            const searchInput = document.getElementById('search-cliente-input');
+            const clearBtn = document.getElementById('clear-cliente-search-btn');
+            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', query.length === 0);
+            }
+
+            const filteredClientes = appState.clientes.filter(cli => {
+                if (!query) return true;
+                const nombre = (cli.nombre || '').toLowerCase();
+                const casillero = (cli.casillero || '').toLowerCase();
+                const telefono = (cli.telefono || '').toLowerCase();
+                return nombre.includes(query) || casillero.includes(query) || telefono.includes(query);
+            });
+
+            if (filteredClientes.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center space-y-2">
+                        <i class="fa-solid fa-user-slash text-2xl text-slate-300"></i>
+                        <p class="text-sm font-bold text-slate-600">No se encontraron contactos</p>
+                        <p class="text-xs text-slate-400">No hay coincidencias para "${searchInput ? searchInput.value : ''}" por nombre, apellido o número de casillero.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredClientes.map(cli => {
+                const totalCargas = appState.cargas.filter(c => c.clienteId === cli.id);
+                const pendientes = totalCargas.filter(c => c.estado === 'Pendiente').length;
+                const entregadas = totalCargas.filter(c => c.estado === 'Entregada').length;
+
+                return `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between hover:border-[#0A2259]/40 transition-all">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] font-mono font-bold bg-[#0A2259] text-white px-2.5 py-0.5 rounded-md">${cli.casillero}</span>
+                                    <h4 class="font-bold text-slate-800 text-base mt-2">${cli.nombre}</h4>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button onclick="openClienteModal('${cli.id}')" class="p-1.5 text-slate-400 hover:text-[#0A2259] rounded-lg hover:bg-slate-100" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="deleteCliente('${cli.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 space-y-1.5 text-xs text-slate-600">
+                                <p><i class="fa-solid fa-phone w-4 text-slate-400"></i> ${cli.telefono}</p>
+                                <p><i class="fa-solid fa-envelope w-4 text-slate-400"></i> ${cli.email || 'Sin correo'}</p>
+                                <p><i class="fa-solid fa-location-dot w-4 text-slate-400"></i> ${cli.direccion}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <div class="flex gap-2 text-[11px] font-bold">
+                                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">${pendientes} Pend.</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${entregadas} Entreg.</span>
+                            </div>
+                            <button onclick="quickInvoiceClient('${cli.id}')" class="text-xs font-bold text-[#0A2259] hover:underline">
+                                Facturar &rarr;
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openClienteModal(clienteId = null) {
+            if (clienteId) {
+                const cli = getClienteById(clienteId);
+                document.getElementById('modal-cliente-title').textContent = 'Editar Contacto';
+                document.getElementById('cliente-id').value = cli.id;
+                document.getElementById('cliente-nombre').value = cli.nombre;
+                document.getElementById('cliente-casillero').value = cli.casillero;
+                document.getElementById('cliente-telefono').value = cli.telefono;
+                document.getElementById('cliente-email').value = cli.email || '';
+                document.getElementById('cliente-direccion').value = cli.direccion;
+            } else {
+                document.getElementById('modal-cliente-title').textContent = 'Nuevo Contacto / Cliente';
+                document.getElementById('form-cliente').reset();
+                document.getElementById('cliente-id').value = '';
+                const nextNum = String(appState.clientes.length + 1).padStart(3, '0');
+                document.getElementById('cliente-casillero').value = `DIBOX-${nextNum}`;
+            }
+            document.getElementById('modal-cliente').classList.remove('hidden');
+        }
+
+        function saveCliente(e) {
+            e.preventDefault();
+            const id = document.getElementById('cliente-id').value;
+            const payload = {
+                nombre: document.getElementById('cliente-nombre').value.trim(),
+                casillero: document.getElementById('cliente-casillero').value.trim().toUpperCase(),
+                telefono: document.getElementById('cliente-telefono').value.trim(),
+                email: document.getElementById('cliente-email').value.trim(),
+                direccion: document.getElementById('cliente-direccion').value.trim()
+            };
+
+            if (id) {
+                const idx = appState.clientes.findIndex(c => c.id === id);
+                appState.clientes[idx] = { ...appState.clientes[idx], ...payload };
+                showToast('Contacto actualizado');
+            } else {
+                appState.clientes.push({ id: 'cli-' + Date.now(), ...payload });
+                showToast('Nuevo cliente agregado');
+            }
+            saveDatabase();
+            closeModal('modal-cliente');
+        }
+
+        function deleteCliente(id) {
+            appState.clientes = appState.clientes.filter(c => c.id !== id);
+            saveDatabase();
+            showToast('Contacto eliminado', 'warning');
+        }
+
+        // ==========================================
+        // CREADOR DE FACTURAS Y PDF DIRECTO
+        // ==========================================
+        function filterInvoiceClientDropdown() {
+            populateInvoiceClientDropdown(true);
+        }
+
+        function clearInvoiceClientSearch() {
+            const searchInput = document.getElementById('invoice-client-search');
+            if (searchInput) searchInput.value = '';
+            populateInvoiceClientDropdown(true);
+        }
+
+        function populateInvoiceClientDropdown(fromSearch = false) {
+            const select = document.getElementById('invoice-client-select');
+            const searchInput = document.getElementById('invoice-client-search');
+            const clearBtn = document.getElementById('clear-invoice-client-search-btn');
+            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', query.length === 0);
+            }
+
+            const currentVal = select.value;
+            const filteredClientes = appState.clientes.filter(c => {
+                if (!query) return true;
+                const nombre = (c.nombre || '').toLowerCase();
+                const casillero = (c.casillero || '').toLowerCase();
+                return nombre.includes(query) || casillero.includes(query);
+            });
+
+            if (filteredClientes.length === 0) {
+                select.innerHTML = `<option value="">-- Sin coincidencias para "${searchInput ? searchInput.value : ''}" --</option>`;
+            } else {
+                select.innerHTML = `<option value="">-- Elige un cliente (${filteredClientes.length}) --</option>` +
+                    filteredClientes.map(c => `<option value="${c.id}">${c.casillero} - ${c.nombre}</option>`).join('');
+
+                if (currentVal && filteredClientes.some(c => c.id === currentVal)) {
+                    select.value = currentVal;
+                } else if (fromSearch && query && filteredClientes.length === 1) {
+                    select.value = filteredClientes[0].id;
+                    loadClientPackagesForInvoice();
+                }
+            }
+
+            const nextInvNum = 'FAC-' + String(appState.facturas.length + 1).padStart(4, '0');
+            document.getElementById('prev-inv-number').textContent = nextInvNum;
+            setInvoiceDatesDisplay();
+        }
+
+        function setInvoiceDatesDisplay(baseDateStr = null) {
+            const d = baseDateStr ? new Date(baseDateStr + 'T12:00:00') : new Date();
+            const due = new Date(d);
+            due.setDate(due.getDate() + 15);
+            const dateEl = document.getElementById('prev-inv-date');
+            const dueEl = document.getElementById('prev-inv-due');
+            if (dateEl) dateEl.textContent = d.toLocaleDateString('es-PA');
+            if (dueEl) dueEl.textContent = due.toLocaleDateString('es-PA');
+        }
+
+        function quickInvoiceClient(clienteId) {
+            switchTab('facturacion');
+            const select = document.getElementById('invoice-client-select');
+            select.value = clienteId;
+            loadClientPackagesForInvoice();
+        }
+
+        function loadClientPackagesForInvoice() {
+            const clienteId = document.getElementById('invoice-client-select').value;
+            const listDiv = document.getElementById('invoice-packages-list');
+            const statusEl = document.getElementById('prev-inv-status');
+            if (statusEl) {
+                statusEl.textContent = 'Pendiente de Emisión';
+                statusEl.className = 'font-bold text-amber-600 uppercase';
+            }
+
+            if (!clienteId) {
+                listDiv.innerHTML = 'Selecciona un cliente para listar sus paquetes pendientes.';
+                updateInvoicePreview();
+                return;
+            }
+
+            const cli = getClienteById(clienteId);
+            document.getElementById('prev-client-name').textContent = cli.nombre;
+            document.getElementById('prev-client-box').textContent = `Casillero: ${cli.casillero}`;
+            document.getElementById('prev-client-contact').innerHTML = `<i class="fa-solid fa-phone text-slate-400 mr-1.5"></i>${cli.telefono} ${cli.email ? '• ' + cli.email : ''}`;
+            document.getElementById('prev-client-address').innerHTML = `<i class="fa-solid fa-location-dot text-slate-400 mr-1.5"></i>${cli.direccion}`;
+
+            const pendingPackages = appState.cargas.filter(c => c.clienteId === clienteId && c.estado === 'Pendiente');
+
+            if (pendingPackages.length === 0) {
+                listDiv.innerHTML = `<p class="text-amber-600 font-medium py-2">Este cliente no tiene cajas pendientes actualmente.</p>`;
+            } else {
+                listDiv.innerHTML = pendingPackages.map(pkg => {
+                    const cost = calculatePackageCost(pkg);
+                    const unit = pkg.via === 'Aéreo' ? 'lb' : 'pie³';
+                    return `
+                        <label class="flex items-start gap-2.5 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-[#0A2259]">
+                            <input type="checkbox" checked value="${pkg.id}" onchange="updateInvoicePreview()" class="inv-pkg-checkbox mt-0.5 rounded text-[#0A2259]">
+                            <div class="flex-1">
+                                <div class="flex justify-between font-bold text-slate-800">
+                                    <span>${pkg.tracking} (${pkg.via})</span>
+                                    <span class="text-[#0A2259]">$${cost.toFixed(2)}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500">${pkg.descripcion} • ${pkg.medida} ${unit}</p>
+                            </div>
+                        </label>
+                    `;
+                }).join('');
+            }
+            updateInvoicePreview();
+        }
+
+        function updateInvoicePreview() {
+            const checkedIds = Array.from(document.querySelectorAll('.inv-pkg-checkbox:checked')).map(cb => cb.value);
+            const selectedCargas = appState.cargas.filter(c => checkedIds.includes(c.id));
+            const tbody = document.getElementById('prev-inv-items');
+            if (!tbody) return;
+
+            let subtotal = 0;
+
+            if (selectedCargas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 italic">No hay paquetes seleccionados para esta factura.</td></tr>`;
+            } else {
+                tbody.innerHTML = selectedCargas.map(c => {
+                    const cost = calculatePackageCost(c);
+                    subtotal += cost;
+                    const unit = c.via === 'Aéreo' ? 'lb' : 'pie³';
+                    const unitRate = c.via === 'Aéreo' ? appState.tariffs.air : appState.tariffs.sea;
+                    return `
+                        <tr>
+                            <td class="py-2.5 px-3 font-mono font-bold text-slate-700">${c.tracking}</td>
+                            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">${c.tokenEnlace || '---'}</td>
+                            <td class="py-2.5 px-3 font-semibold text-[#0A2259]">${c.via}</td>
+                            <td class="py-2.5 px-3 text-slate-700">${c.descripcion}</td>
+                            <td class="py-2.5 px-3 text-right font-medium">${c.medida} ${unit}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-500">$${unitRate.toFixed(2)}/${unit}</td>
+                            <td class="py-2.5 px-3 text-right font-bold text-slate-800">$${cost.toFixed(2)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const extraEl = document.getElementById('invoice-extra-charge');
+            const taxPctEl = document.getElementById('invoice-tax-rate');
+            const notesEl = document.getElementById('invoice-notes');
+            const payEl = document.getElementById('invoice-payment-method');
+
+            const extra = extraEl ? (parseFloat(extraEl.value) || 0) : 0;
+            const taxPct = taxPctEl ? (parseFloat(taxPctEl.value) || 0) : 0;
+            const taxableBase = subtotal + extra;
+            const taxAmount = parseFloat((taxableBase * (taxPct / 100)).toFixed(2));
+            const total = parseFloat((taxableBase + taxAmount).toFixed(2));
+
+            document.getElementById('prev-inv-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('prev-inv-extra').textContent = `$${extra.toFixed(2)}`;
+            document.getElementById('prev-inv-tax-pct').textContent = taxPct;
+            document.getElementById('prev-inv-tax').textContent = `$${taxAmount.toFixed(2)}`;
+            document.getElementById('prev-inv-total').textContent = `$${total.toFixed(2)}`;
+
+            const prevNotes = document.getElementById('prev-inv-notes');
+            if (prevNotes) {
+                const notes = notesEl ? notesEl.value.trim() : '';
+                prevNotes.textContent = notes || 'Sin observaciones adicionales.';
+            }
+
+            const prevPay = document.getElementById('prev-payment-method');
+            if (prevPay && payEl) {
+                prevPay.textContent = payEl.value;
+            }
+        }
+
+        function saveAndEmitInvoice() {
+            const clienteId = document.getElementById('invoice-client-select').value;
+            const checkedIds = Array.from(document.querySelectorAll('.inv-pkg-checkbox:checked')).map(cb => cb.value);
+
+            if (!clienteId || checkedIds.length === 0) {
+                showToast('Selecciona un cliente y al menos una caja pendiente', 'warning');
+                return;
+            }
+
+            const selectedCargas = appState.cargas.filter(c => checkedIds.includes(c.id));
+            let subtotal = 0;
+            const items = selectedCargas.map(c => {
+                const monto = calculatePackageCost(c);
+                subtotal += monto;
+                return {
+                    tracking: c.tracking,
+                    tokenEnlace: c.tokenEnlace || '---',
+                    via: c.via,
+                    descripcion: c.descripcion,
+                    medida: c.medida,
+                    monto
+                };
+            });
+
+            const extraEl = document.getElementById('invoice-extra-charge');
+            const taxPctEl = document.getElementById('invoice-tax-rate');
+            const notesEl = document.getElementById('invoice-notes');
+            const payEl = document.getElementById('invoice-payment-method');
+
+            if (taxPctEl) taxPctEl.value = '0.00';
+
+            const extra = extraEl ? (parseFloat(extraEl.value) || 0) : 0;
+            const taxPct = 0;
+            const taxableBase = subtotal + extra;
+            const taxAmount = 0.00;
+            const total = parseFloat(taxableBase.toFixed(2));
+
+            document.getElementById('prev-inv-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('prev-inv-extra').textContent = `$${extra.toFixed(2)}`;
+            document.getElementById('prev-inv-tax-pct').textContent = '0';
+            document.getElementById('prev-inv-tax').textContent = '$0.00';
+            document.getElementById('prev-inv-total').textContent = `$${total.toFixed(2)}`;
+
+            const prevNotes = document.getElementById('prev-inv-notes');
+            if (prevNotes) {
+                const notes = notesEl ? notesEl.value.trim() : '';
+                prevNotes.textContent = notes || 'Sin observaciones adicionales.';
+            }
+
+            const prevPay = document.getElementById('prev-payment-method');
+            if (prevPay && payEl) {
+                prevPay.textContent = payEl.value;
+            }
+        }
+
+        function saveAndEmitInvoice() {
+            const clienteId = document.getElementById('invoice-client-select').value;
+            const checkedIds = Array.from(document.querySelectorAll('.inv-pkg-checkbox:checked')).map(cb => cb.value);
+
+            if (!clienteId || checkedIds.length === 0) {
+                showToast('Selecciona un cliente y al menos una caja pendiente', 'warning');
+                return;
+            }
+
+            const selectedCargas = appState.cargas.filter(c => checkedIds.includes(c.id));
+            let subtotal = 0;
+            const items = selectedCargas.map(c => {
+                const monto = calculatePackageCost(c);
+                subtotal += monto;
+                return {
+                    tracking: c.tracking,
+                    tokenEnlace: c.tokenEnlace || '---',
+                    via: c.via,
+                    descripcion: c.descripcion,
+                    medida: c.medida,
+                    monto
+                };
+            });
+
+            const extraEl = document.getElementById('invoice-extra-charge');
+            const notesEl = document.getElementById('invoice-notes');
+            const payEl = document.getElementById('invoice-payment-method');
+
+            const extra = extraEl ? (parseFloat(extraEl.value) || 0) : 0;
+            const taxPct = 0;
+            const tax = 0.00;
+            const total = parseFloat((subtotal + extra).toFixed(2));
+            const invNumber = document.getElementById('prev-inv-number').textContent;
+            const today = new Date().toISOString().split('T')[0];
+
+            appState.facturas.push({
+                id: invNumber,
+                fecha: today,
+                clienteId,
+                paymentMethod: payEl ? payEl.value : 'Contado / Yappy / ACH',
+                items,
+                subtotal,
+                extra,
+                taxPct,
+                tax,
+                total,
+                notas: notesEl ? notesEl.value.trim() : ''
+            });
+
+            selectedCargas.forEach(c => {
+                c.estado = 'Entregada';
+            });
+
+            const statusEl = document.getElementById('prev-inv-status');
+            if (statusEl) {
+                statusEl.textContent = 'Emitida / Pagada';
+                statusEl.className = 'font-bold text-emerald-600 uppercase';
+            }
+
+            saveDatabase();
+            renderInvoicesHistory();
+            showToast(`Factura ${invNumber} guardada. Cajas marcadas como Entregadas.`);
+        }
+
+        function renderInvoicesHistory() {
+            const tbody = document.getElementById('invoices-history-body');
+            tbody.innerHTML = [...appState.facturas].reverse().map(inv => {
+                const cli = getClienteById(inv.clienteId);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono font-bold text-[#0A2259]">${inv.id}</td>
+                        <td class="py-2.5 px-3 text-slate-500">${inv.fecha}</td>
+                        <td class="py-2.5 px-3 font-medium">${cli ? cli.nombre : 'Cliente'}</td>
+                        <td class="py-2.5 px-3">${inv.items.length} caja(s)</td>
+                        <td class="py-2.5 px-3 font-bold text-emerald-700">$${inv.total.toFixed(2)}</td>
+                        <td class="py-2.5 px-3 text-right space-x-2">
+                            <button onclick="loadInvoiceToPreview('${inv.id}')" class="text-xs font-semibold text-[#0A2259] hover:underline">Ver</button>
+                            <button onclick="downloadHistoryInvoicePDF('${inv.id}')" class="text-xs font-semibold text-emerald-600 hover:underline"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function loadInvoiceToPreview(invId) {
+            const inv = appState.facturas.find(f => f.id === invId);
+            if (!inv) return;
+            const cli = getClienteById(inv.clienteId);
+
+            document.getElementById('prev-inv-number').textContent = inv.id;
+            setInvoiceDatesDisplay(inv.fecha);
+
+            const statusEl = document.getElementById('prev-inv-status');
+            if (statusEl) {
+                statusEl.textContent = 'Emitida / Pagada';
+                statusEl.className = 'font-bold text-emerald-600 uppercase';
+            }
+
+            document.getElementById('prev-client-name').textContent = cli ? cli.nombre : 'Cliente';
+            document.getElementById('prev-client-box').textContent = `Casillero: ${cli ? cli.casillero : '---'}`;
+            document.getElementById('prev-client-contact').innerHTML = cli
+                ? `<i class="fa-solid fa-phone text-slate-400 mr-1.5"></i>${cli.telefono} ${cli.email ? '• ' + cli.email : ''}`
+                : `<i class="fa-solid fa-phone text-slate-400 mr-1.5"></i>---`;
+            document.getElementById('prev-client-address').innerHTML = `<i class="fa-solid fa-location-dot text-slate-400 mr-1.5"></i>${cli ? cli.direccion : '---'}`;
+
+            const prevPay = document.getElementById('prev-payment-method');
+            if (prevPay) prevPay.textContent = inv.paymentMethod || 'Contado / Yappy / ACH';
+
+            const tbody = document.getElementById('prev-inv-items');
+            tbody.innerHTML = inv.items.map(item => {
+                const unit = item.via === 'Aéreo' ? 'lb' : 'pie³';
+                const rateUsed = item.medida > 0 ? (item.monto / item.medida) : (item.via === 'Aéreo' ? appState.tariffs.air : appState.tariffs.sea);
+                return `
+                    <tr>
+                        <td class="py-2.5 px-3 font-mono font-bold text-slate-700">${item.tracking}</td>
+                        <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">${item.tokenEnlace || '---'}</td>
+                        <td class="py-2.5 px-3 font-semibold text-[#0A2259]">${item.via}</td>
+                        <td class="py-2.5 px-3 text-slate-700">${item.descripcion}</td>
+                        <td class="py-2.5 px-3 text-right font-medium">${item.medida} ${unit}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-500">$${rateUsed.toFixed(2)}/${unit}</td>
+                        <td class="py-2.5 px-3 text-right font-bold text-slate-800">$${item.monto.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('prev-inv-subtotal').textContent = `$${inv.subtotal.toFixed(2)}`;
+            document.getElementById('prev-inv-extra').textContent = `$${inv.extra.toFixed(2)}`;
+            document.getElementById('prev-inv-tax-pct').textContent = '0';
+            document.getElementById('prev-inv-tax').textContent = '$0.00';
+            document.getElementById('prev-inv-total').textContent = `$${(inv.subtotal + inv.extra).toFixed(2)}`;
+
+            const prevNotes = document.getElementById('prev-inv-notes');
+            if (prevNotes) prevNotes.textContent = inv.notas || 'Sin observaciones adicionales.';
+
+            showToast(`Factura ${inv.id} cargada en vista previa`, 'info');
+        }
+
+        function generatePDFFromInvoiceElement() {
+            const element = document.getElementById('invoice-print-area');
+            const invNumber = document.getElementById('prev-inv-number').textContent || 'FAC-0001';
+            const clientName = (document.getElementById('prev-client-name').textContent || 'Cliente')
+                .replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `DIAMANTE_BOX_${invNumber}_${clientName}.pdf`;
+
+            const btn = document.getElementById('btn-download-pdf');
+            const originalHTML = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generando PDF...`;
+            }
+
+            if (typeof html2pdf !== 'undefined') {
+                // Contenedor anclado exactamente en (0, 0) detrás de la interfaz con ancho fijo de 580px (formato vertical ideal para celulares)
+                const wrapper = document.createElement('div');
+                wrapper.style.position = 'fixed';
+                wrapper.style.left = '0';
+                wrapper.style.top = '0';
+                wrapper.style.width = '580px';
+                wrapper.style.background = '#ffffff';
+                wrapper.style.zIndex = '-1';
+                wrapper.style.margin = '0';
+                wrapper.style.padding = '0';
+                wrapper.style.pointerEvents = 'none';
+
+                // Clonar la factura actual y aplicar formato vertical compacto .pdf-mobile-export
+                const clone = element.cloneNode(true);
+                clone.id = 'invoice-print-area-mobile-pdf';
+                clone.classList.add('pdf-mobile-export');
+                wrapper.appendChild(clone);
+                document.body.appendChild(wrapper);
+
+                const cleanup = () => {
+                    if (wrapper && wrapper.parentNode) {
+                        wrapper.parentNode.removeChild(wrapper);
+                    }
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = originalHTML;
+                    }
+                };
+
+                const opt = {
+                    margin: 0,
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: {
+                        scale: 2,
+                        x: 0,
+                        y: 0,
+                        width: 580,
+                        windowWidth: 580,
+                        scrollX: 0,
+                        scrollY: 0,
+                        useCORS: true,
+                        logging: false
+                    },
+                    jsPDF: { unit: 'pt', format: 'letter', orientation: 'portrait' }
+                };
+
+                const worker = html2pdf().set(opt).from(clone);
+
+                worker.toImg().get('img').then((imgEl) => {
+                    return worker.toPdf().get('pdf').then((pdf) => {
+                        // Garantizar exactamente 1 sola página vertical (Letter Portrait: 612pt x 792pt)
+                        while (pdf.internal.getNumberOfPages() > 1) {
+                            pdf.deletePage(pdf.internal.getNumberOfPages());
+                        }
+                        pdf.setPage(1);
+
+                        const pageWidth = pdf.internal.pageSize.getWidth();   // 612pt
+                        const pageHeight = pdf.internal.pageSize.getHeight(); // 792pt
+
+                        // Fondo blanco limpio antes de estampar la factura escalada
+                        pdf.setFillColor(255, 255, 255);
+                        pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+
+                        const margin = 16;
+                        const maxWidth = pageWidth - margin * 2;
+                        const maxHeight = pageHeight - margin * 2;
+                        const naturalW = imgEl.naturalWidth || 1160;
+                        const naturalH = imgEl.naturalHeight || 1200;
+
+                        const ratio = Math.min(maxWidth / naturalW, maxHeight / naturalH);
+                        const drawW = naturalW * ratio;
+                        const drawH = naturalH * ratio;
+                        const offsetX = (pageWidth - drawW) / 2;
+                        const offsetY = margin;
+
+                        pdf.addImage(imgEl.src, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+                        pdf.save(fileName);
+                    });
+                }).then(() => {
+                    cleanup();
+                    showToast(`PDF descargado: DIAMANTE_BOX_${invNumber}.pdf`);
+                }).catch(() => {
+                    cleanup();
+                    window.print();
+                });
+            } else {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHTML;
+                }
+                window.print();
+            }
+        }
+
+        function downloadCurrentInvoicePDF() {
+            generatePDFFromInvoiceElement();
+        }
+
+        function downloadHistoryInvoicePDF(invId) {
+            loadInvoiceToPreview(invId);
+            setTimeout(() => {
+                generatePDFFromInvoiceElement();
+            }, 250);
+        }
+
+        function printInvoiceDirect() {
+            window.print();
+        }
+
+        // ==========================================
+        // CONFIGURACIÓN DE EMPRESA Y TARIFAS
+        // ==========================================
+        function openConfigModal() {
+            document.getElementById('config-ruc').value = appState.company.ruc || 'RUC: 155748920-2-2026 | DV 48';
+            document.getElementById('config-rate-air').value = appState.tariffs.air;
+            document.getElementById('config-rate-sea').value = appState.tariffs.sea;
+            document.getElementById('config-address').value = appState.company.address;
+            document.getElementById('config-email').value = appState.company.email;
+            document.getElementById('modal-config').classList.remove('hidden');
+        }
+
+        function saveConfig(e) {
+            e.preventDefault();
+            appState.company.ruc = document.getElementById('config-ruc').value.trim();
+            appState.tariffs.air = parseFloat(document.getElementById('config-rate-air').value);
+            appState.tariffs.sea = parseFloat(document.getElementById('config-rate-sea').value);
+            appState.company.address = document.getElementById('config-address').value.trim();
+            appState.company.email = document.getElementById('config-email').value.trim();
+
+            saveDatabase();
+            closeModal('modal-config');
+            showToast('Configuración de DIAMANTE BOX S.A. guardada');
+        }
+
+        function updateCompanyHeaderUI() {
+            document.getElementById('inv-company-ruc').textContent = appState.company.ruc || 'RUC: 155748920-2-2026 | DV 48';
+            document.getElementById('inv-company-address').textContent = appState.company.address;
+            document.getElementById('inv-company-email').textContent = appState.company.email;
+            renderBrandLogos();
+        }
+
+        function renderBrandLogos() {
+            const customLogo = appState.company && appState.company.logoData;
+            const logoMarkup = customLogo
+                ? `<img src="${customLogo}" alt="DIAMANTE BOX S.A." class="w-full h-auto block object-contain">`
+                : OFFICIAL_DIAMANTE_BOX_LOGO_SVG;
+
+            document.querySelectorAll('.brand-logo-slot').forEach(slot => {
+                slot.innerHTML = logoMarkup;
+            });
+        }
+
+        async function handleCompanyLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                const compressedLogo = await compressImageFile(file, 650, 0.85);
+                appState.company.logoData = compressedLogo;
+                saveDatabase();
+                showToast('Logotipo actualizado correctamente');
+            } catch (err) {
+                showToast('No se pudo cargar la imagen del logotipo', 'warning');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function resetCompanyLogoToOfficial() {
+            appState.company.logoData = '';
+            saveDatabase();
+            showToast('Logotipo oficial DIAMANTE BOX S.A. restaurado', 'info');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function updateSidebarRates() {
+            const airEl = document.getElementById('sidebar-rate-air');
+            const seaEl = document.getElementById('sidebar-rate-sea');
+            if (airEl) airEl.textContent = `$${appState.tariffs.air.toFixed(2)} / lb`;
+            if (seaEl) seaEl.textContent = `$${appState.tariffs.sea.toFixed(2)} / pie³`;
+        }
+
+        function refreshAllUI() {
+            updateBadges();
+            updateSidebarRates();
+            updateCompanyHeaderUI();
+            renderDashboard();
+            renderCargasTable();
+            renderClientesGrid();
+            populateInvoiceClientDropdown();
+            updateInvoicePreview();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderBrandLogos();
+            if (renderPublicNotificationViewIfRequested()) {
+                return;
+            }
+            refreshAllUI();
+        });
+    </script>
+</body>
+</html>
